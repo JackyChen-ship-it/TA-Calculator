@@ -84,16 +84,9 @@
 
     <!-- ==================== VIEW 1: CALCULATOR ==================== -->
     <section id="view-calculator" class="view-section space-y-5">
-      <!-- Preset & Utility Toolbar -->
-      <div class="bg-white rounded-2xl border border-slate-200 p-3.5 sm:p-4 shadow-sm flex flex-wrap items-center justify-between gap-3 no-print">
-        <div class="flex flex-wrap items-center gap-1.5">
-          <span class="text-xs font-semibold text-slate-500 mr-1">快速範本：</span>
-          <button type="button" data-preset="skill_v1" class="preset-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 transition">Skill-Lync v1 (常態)</button>
-          <button type="button" data-preset="skill_v2_uni" class="preset-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 transition">Skill-Lync v2 (不對稱/均勻)</button>
-          <button type="button" data-preset="blackrock" class="preset-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 transition">BlackRock 軸承組裝</button>
-          <button type="button" data-preset="baouch" class="preset-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 transition">Baouch 單邊下限</button>
-          <button type="button" data-preset="elastomer" class="preset-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-indigo-50 hover:bg-indigo-100 text-indigo-700 transition">彈性體壓縮範例</button>
-        </div>
+      <!-- File & Report Utility Toolbar -->
+      <div class="bg-white rounded-2xl border border-slate-200 px-4 py-3 shadow-sm flex flex-wrap items-center justify-between gap-3 no-print">
+        <span class="text-xs font-semibold text-slate-600">專案檔案與報表工具</span>
         <div class="flex flex-wrap items-center gap-1.5">
           <button type="button" id="btn-save-json" class="px-2.5 py-1.5 rounded-lg text-xs font-medium border border-slate-300 hover:bg-slate-50 text-slate-700 transition">匯出 JSON</button>
           <label class="px-2.5 py-1.5 rounded-lg text-xs font-medium border border-slate-300 hover:bg-slate-50 text-slate-700 transition cursor-pointer">
@@ -301,6 +294,34 @@
         </div>
       </div>
 
+      <!-- Product Stack-up Snapcut Box -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm print-break-avoid">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div class="flex flex-wrap items-center gap-2">
+            <h2 class="text-sm font-bold text-slate-900">產品堆疊截圖 (STACK-UP SNAPCUT)</h2>
+            <span class="text-xs text-slate-400">可貼上 CAD 剖面圖或標註 A ~ O 公差鍊示意圖</span>
+          </div>
+          <div class="flex items-center gap-2 no-print">
+            <input type="file" id="snapcut-file-input" accept="image/*" class="hidden" />
+            <button type="button" id="btn-upload-snapcut" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 text-xs font-medium transition">上傳截圖</button>
+            <button type="button" id="btn-clear-snapcut" class="hidden px-2.5 py-1.5 rounded-lg bg-white hover:bg-red-50 text-red-600 border border-red-200 text-xs font-medium transition">清除截圖</button>
+          </div>
+        </div>
+
+        <div id="snapcut-dropzone" class="relative w-full min-h-[220px] rounded-xl border-2 border-dashed border-slate-300 bg-slate-50/70 flex flex-col items-center justify-center p-4 transition-colors cursor-pointer hover:border-slate-500 hover:bg-slate-100/50">
+          <div id="snapcut-placeholder" class="text-center pointer-events-none select-none space-y-1.5">
+            <div class="w-10 h-10 rounded-full bg-white border border-slate-200 shadow-sm flex items-center justify-center mx-auto text-slate-400">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+              </svg>
+            </div>
+            <p class="text-xs sm:text-sm font-semibold text-slate-600">產品堆疊截圖 (STACK-UP SNAPCUT)</p>
+            <p class="text-xs text-slate-400">支援直接按 <span class="font-mono-num px-1.5 py-0.5 rounded bg-white border border-slate-200 text-slate-600">Ctrl + V</span> 貼上截圖、拖曳圖片至此，或點擊選擇檔案</p>
+          </div>
+          <img id="snapcut-preview" alt="產品堆疊截圖 STACK-UP SNAPCUT" class="hidden max-w-full max-h-[420px] h-auto rounded-lg object-contain shadow-sm" />
+        </div>
+      </div>
+
       <!-- Section 3: Tolerance Chain Input Table -->
       <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
         <div class="px-4 py-3 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
@@ -326,7 +347,7 @@
                 <th class="py-2.5 px-2 font-semibold text-right w-20">+Tol</th>
                 <th class="py-2.5 px-2 font-semibold text-right w-20">-Tol</th>
                 <th class="py-2.5 px-2 font-semibold w-24">機率分佈</th>
-                <th class="py-2.5 px-2 font-semibold text-right w-20">Cpk</th>
+                <th class="py-2.5 px-2 font-semibold text-left w-36">Cpk</th>
                 <th class="py-2.5 px-2 font-semibold text-right w-20">σ (mm)</th>
                 <th class="py-2.5 px-2 font-semibold text-right w-20">貢獻度 %</th>
                 <th class="py-2.5 px-2 font-semibold text-center w-10 no-print">刪</th>
@@ -448,66 +469,11 @@
       const LETTERS = 'ABCDEFGHIJKLMNO'.split('');
       const MAX_ROWS = 15;
 
-      // Preset Datasets (Exact verified datasets)
-      const PRESETS = {
-        skill_v1: {
-          name: 'Skill-Lync v1 (ISO 2768-m 常態)',
-          targetGap: 0.55, targetPlus: 0.45, targetMinus: 0.45, oneSided: false,
-          kFactor: 1.0, mcSamples: 50000, scenario: 'compression', loopTotal: 0.50,
-          links: [
-            { name: '槽寬 Slot A', bodyType: '剛性體', sign: 1, nominal: 60.0, tolPlus: 0.30, tolMinus: -0.30, distType: 'normal', cpk: 1.0 },
-            { name: '導塊 Guide block B', bodyType: '剛性體', sign: -1, nominal: 25.0, tolPlus: 0.20, tolMinus: -0.20, distType: 'normal', cpk: 1.0 },
-            { name: '襯套法蘭 Bushing C', bodyType: '剛性體', sign: -1, nominal: 20.0, tolPlus: 0.20, tolMinus: -0.20, distType: 'normal', cpk: 1.0 },
-            { name: '墊塊 Spacer D', bodyType: '剛性體', sign: -1, nominal: 12.0, tolPlus: 0.20, tolMinus: -0.20, distType: 'normal', cpk: 1.0 },
-            { name: '止推墊片 Washer E', bodyType: '剛性體', sign: -1, nominal: 2.5, tolPlus: 0.10, tolMinus: -0.10, distType: 'normal', cpk: 1.0 }
-          ]
-        },
-        skill_v2_uni: {
-          name: 'Skill-Lync v2 (不對稱公差 + 均勻分佈)',
-          targetGap: 0.55, targetPlus: 0.45, targetMinus: 0.45, oneSided: false,
-          kFactor: 1.0, mcSamples: 50000, scenario: 'compression', loopTotal: 0.50,
-          links: [
-            { name: '槽寬 Slot A (+0.10/0)', bodyType: '剛性體', sign: 1, nominal: 60.0, tolPlus: 0.10, tolMinus: 0.0, distType: 'uniform', cpk: 1.0 },
-            { name: '導塊 Guide block B', bodyType: '剛性體', sign: -1, nominal: 25.0, tolPlus: 0.05, tolMinus: -0.05, distType: 'uniform', cpk: 1.0 },
-            { name: '襯套法蘭 Bushing C', bodyType: '剛性體', sign: -1, nominal: 20.0, tolPlus: 0.20, tolMinus: -0.20, distType: 'uniform', cpk: 1.0 },
-            { name: '墊塊 Spacer D', bodyType: '剛性體', sign: -1, nominal: 12.0, tolPlus: 0.20, tolMinus: -0.20, distType: 'uniform', cpk: 1.0 },
-            { name: '止推墊片 Washer E', bodyType: '剛性體', sign: -1, nominal: 2.5, tolPlus: 0.05, tolMinus: -0.05, distType: 'uniform', cpk: 1.0 }
-          ]
-        },
-        blackrock: {
-          name: 'BlackRock Engineering 軸承組裝',
-          targetGap: 0.40, targetPlus: 0.20, targetMinus: 0.20, oneSided: false,
-          kFactor: 1.0, mcSamples: 50000, scenario: 'compression', loopTotal: 0.50,
-          links: [
-            { name: '殼體深度 Housing A', bodyType: '剛性體', sign: 1, nominal: 100.0, tolPlus: 0.15, tolMinus: -0.15, distType: 'normal', cpk: 1.0 },
-            { name: '軸承 1 Bearing B', bodyType: '剛性體', sign: -1, nominal: 20.0, tolPlus: 0.05, tolMinus: -0.05, distType: 'normal', cpk: 1.0 },
-            { name: '隔套 Spacer C', bodyType: '剛性體', sign: -1, nominal: 15.0, tolPlus: 0.10, tolMinus: -0.10, distType: 'normal', cpk: 1.0 },
-            { name: '軸承 2 Bearing D', bodyType: '剛性體', sign: -1, nominal: 20.0, tolPlus: 0.05, tolMinus: -0.05, distType: 'normal', cpk: 1.0 },
-            { name: '軸長 Shaft E', bodyType: '剛性體', sign: -1, nominal: 44.5, tolPlus: 0.10, tolMinus: -0.10, distType: 'normal', cpk: 1.0 }
-          ]
-        },
-        baouch: {
-          name: 'Baouch.fr 單邊下限間隙',
-          targetGap: 0.50, targetPlus: 0.0, targetMinus: 0.15, oneSided: true,
-          kFactor: 1.0, mcSamples: 50000, scenario: 'compression', loopTotal: 0.50,
-          links: [
-            { name: '外殼內寬 Housing a', bodyType: '剛性體', sign: 1, nominal: 50.0, tolPlus: 0.10, tolMinus: -0.10, distType: 'normal', cpk: 1.0 },
-            { name: '零件 Part b', bodyType: '剛性體', sign: -1, nominal: 20.0, tolPlus: 0.05, tolMinus: -0.05, distType: 'normal', cpk: 1.0 },
-            { name: '零件 Part c', bodyType: '剛性體', sign: -1, nominal: 29.5, tolPlus: 0.05, tolMinus: -0.05, distType: 'normal', cpk: 1.0 }
-          ]
-        },
-        elastomer: {
-          name: '防水矽膠 / Poron 壓縮率檢核範例',
-          targetGap: 0.70, targetPlus: 0.10, targetMinus: 0.20, oneSided: false,
-          kFactor: 1.0, mcSamples: 50000, scenario: 'compression', loopTotal: 0.70,
-          links: [
-            { name: '上蓋止檔柱高度', bodyType: '剛性體', sign: 1, nominal: 5.00, tolPlus: 0.05, tolMinus: -0.05, distType: 'normal', cpk: 1.33 },
-            { name: 'PCB 厚度', bodyType: '剛性體', sign: -1, nominal: 1.20, tolPlus: 0.08, tolMinus: -0.08, distType: 'normal', cpk: 1.33 },
-            { name: '機構支架高度', bodyType: '剛性體', sign: -1, nominal: 3.10, tolPlus: 0.05, tolMinus: -0.05, distType: 'normal', cpk: 1.33 },
-            { name: 'Poron 泡棉原厚', bodyType: '彈性體', sign: 1, nominal: 1.00, tolPlus: 0.10, tolMinus: -0.10, distType: 'normal', cpk: 1.33 }
-          ]
-        }
-      };
+      const DEFAULT_LINKS = [
+        { name: '基準尺寸 A', bodyType: '剛性體', sign: 1, nominal: 50.0, tolPlus: 0.10, tolMinus: -0.10, distType: 'normal', cpk: 1.33, cpkCustomMode: false },
+        { name: '配合零件 B', bodyType: '剛性體', sign: -1, nominal: 20.0, tolPlus: 0.05, tolMinus: -0.05, distType: 'normal', cpk: 1.33, cpkCustomMode: false },
+        { name: '配合零件 C', bodyType: '剛性體', sign: -1, nominal: 29.5, tolPlus: 0.05, tolMinus: -0.05, distType: 'normal', cpk: 1.33, cpkCustomMode: false }
+      ];
 
       // Application State
       let state = {
@@ -522,7 +488,8 @@
         scenario: 'compression',
         elastomerTargetKey: 'all',
         loopTotal: 0.50,
-        links: JSON.parse(JSON.stringify(PRESETS.skill_v1.links)),
+        snapcutDataUrl: '',
+        links: JSON.parse(JSON.stringify(DEFAULT_LINKS)),
         lastResult: null
       };
 
@@ -809,13 +776,13 @@
               </select>
             </td>
             <td class="py-1.5 px-1.5">
-              <input type="number" step="0.01" data-idx="${idx}" data-field="nominal" value="${row.nominal}" class="row-input w-full rounded border border-slate-200 px-1.5 py-1 text-xs text-right font-mono-num bg-white" />
+              <input type="text" inputmode="decimal" data-idx="${idx}" data-field="nominal" value="${row.nominal}" class="row-input w-full rounded border border-slate-200 px-1.5 py-1 text-xs text-right font-mono-num bg-white" />
             </td>
             <td class="py-1.5 px-1.5">
-              <input type="number" step="0.01" data-idx="${idx}" data-field="tolPlus" value="${row.tolPlus}" class="row-input w-full rounded border border-slate-200 px-1.5 py-1 text-xs text-right font-mono-num bg-white" />
+              <input type="text" inputmode="decimal" data-idx="${idx}" data-field="tolPlus" value="${row.tolPlus}" class="row-input w-full rounded border border-slate-200 px-1.5 py-1 text-xs text-right font-mono-num bg-white" />
             </td>
             <td class="py-1.5 px-1.5">
-              <input type="number" step="0.01" data-idx="${idx}" data-field="tolMinus" value="${row.tolMinus}" class="row-input w-full rounded border border-slate-200 px-1.5 py-1 text-xs text-right font-mono-num bg-white" />
+              <input type="text" inputmode="decimal" data-idx="${idx}" data-field="tolMinus" value="${row.tolMinus}" class="row-input w-full rounded border border-slate-200 px-1.5 py-1 text-xs text-right font-mono-num bg-white" />
             </td>
             <td class="py-1.5 px-1.5">
               <select data-idx="${idx}" data-field="distType" class="row-input w-full rounded border border-slate-200 px-1 py-1 text-xs bg-white">
@@ -825,7 +792,23 @@
               </select>
             </td>
             <td class="py-1.5 px-1.5">
-              <input type="number" step="0.01" min="0.1" data-idx="${idx}" data-field="cpk" value="${row.cpk}" ${row.distType !== 'normal' ? 'disabled' : ''} class="row-input w-full rounded border border-slate-200 px-1.5 py-1 text-xs text-right font-mono-num bg-white ${row.distType !== 'normal' ? 'opacity-40' : ''}" />
+              <div class="flex items-center gap-1">
+                ${(() => {
+                  const isNormal = row.distType === 'normal';
+                  const numCpk = Number(row.cpk);
+                  const isPreset = !row.cpkCustomMode && (numCpk === 1 || numCpk === 1.33 || numCpk === 1.66);
+                  const selVal = isPreset ? String(numCpk) : 'custom';
+                  return `
+                    <select data-idx="${idx}" data-field="cpkPreset" ${!isNormal ? 'disabled' : ''} class="row-input ${selVal === 'custom' ? 'w-20' : 'w-full'} rounded border border-slate-200 px-1 py-1 text-xs bg-white ${!isNormal ? 'opacity-40' : ''}">
+                      <option value="1" ${selVal === '1' ? 'selected' : ''}>1</option>
+                      <option value="1.33" ${selVal === '1.33' ? 'selected' : ''}>1.33</option>
+                      <option value="1.66" ${selVal === '1.66' ? 'selected' : ''}>1.66</option>
+                      <option value="custom" ${selVal === 'custom' ? 'selected' : ''}>自行輸入</option>
+                    </select>
+                    ${selVal === 'custom' ? `<input type="text" inputmode="decimal" data-idx="${idx}" data-field="cpk" value="${row.cpk}" ${!isNormal ? 'disabled' : ''} class="row-input w-16 rounded border border-slate-300 px-1.5 py-1 text-xs text-right font-mono-num bg-white ${!isNormal ? 'opacity-40' : ''}" />` : ''}
+                  `;
+                })()}
+              </div>
             </td>
             <td class="py-1.5 px-2 text-right font-mono-num text-slate-600">${fmt(calc.sigma, 4)}</td>
             <td class="py-1.5 px-2 text-right font-mono-num font-semibold text-slate-800">${fmt(contribs[idx], 1)}%</td>
@@ -1009,13 +992,18 @@
           localStorage.setItem('ta_jacky_web_state_v1', JSON.stringify({
             targetGap: state.targetGap, targetPlus: state.targetPlus, targetMinus: state.targetMinus,
             oneSided: state.oneSided, kFactor: state.kFactor, mcSamples: state.mcSamples,
-            scenario: state.scenario, loopTotal: state.loopTotal, links: state.links
+            scenario: state.scenario, loopTotal: state.loopTotal, snapcutDataUrl: state.snapcutDataUrl, links: state.links
           }));
         } catch (_) {}
       }
 
       // Version History (由新至舊維護，每次改版新增一筆紀錄)
       const VERSION_HISTORY = [
+        {
+          version: 'V1.1',
+          date: '2026-12-23',
+          notes: '補回「產品堆疊截圖 (STACK-UP SNAPCUT)」示意圖欄位（支援點擊上傳、拖曳、Ctrl+V 貼上與 JSON/列印保留）；移除頂部快速範本列；公差鍊 Cpk 改回預選選單（1、1.33、1.66、自行輸入）；取消 Cpk 自行輸入、公差與設計值欄位的上下微調按鈕，改為直接輸入數值。'
+        },
         {
           version: 'V1.0',
           date: '2026-12-23',
@@ -1045,25 +1033,6 @@
       }
 
       // Event Bindings
-      document.querySelectorAll('.preset-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const p = PRESETS[btn.dataset.preset];
-          if (!p) return;
-          state.targetGap = p.targetGap;
-          state.targetPlus = p.targetPlus;
-          state.targetMinus = p.targetMinus;
-          state.oneSided = p.oneSided;
-          state.kFactor = p.kFactor;
-          state.mcSamples = p.mcSamples;
-          state.scenario = p.scenario;
-          state.loopTotal = p.loopTotal;
-          state.links = JSON.parse(JSON.stringify(p.links));
-          syncInputsFromState();
-          recalcAndRender();
-          showToast('已載入範本：' + p.name);
-        });
-      });
-
       document.querySelectorAll('.mode-btn').forEach(btn => {
         btn.addEventListener('click', () => {
           state.activeMode = btn.dataset.mode;
@@ -1176,7 +1145,21 @@
         const idx = Number(t.dataset.idx);
         const field = t.dataset.field;
         if (!state.links[idx]) return;
-        if (['nominal', 'tolPlus', 'tolMinus', 'cpk', 'sign'].includes(field)) {
+        if (field === 'cpkPreset') {
+          if (t.value === 'custom') {
+            state.links[idx].cpkCustomMode = true;
+            recalcAndRender();
+            const customInput = document.querySelector(`input[data-idx="${idx}"][data-field="cpk"]`);
+            if (customInput) customInput.focus();
+            return;
+          } else {
+            state.links[idx].cpkCustomMode = false;
+            state.links[idx].cpk = Number(t.value);
+          }
+        } else if (field === 'cpk') {
+          state.links[idx].cpkCustomMode = true;
+          state.links[idx].cpk = Math.max(0.01, Number(t.value) || 1.33);
+        } else if (['nominal', 'tolPlus', 'tolMinus', 'sign'].includes(field)) {
           state.links[idx][field] = Number(t.value) || 0;
         } else {
           state.links[idx][field] = t.value;
@@ -1222,7 +1205,7 @@
         const blob = new Blob([JSON.stringify({
           targetGap: state.targetGap, targetPlus: state.targetPlus, targetMinus: state.targetMinus,
           oneSided: state.oneSided, kFactor: state.kFactor, mcSamples: state.mcSamples,
-          scenario: state.scenario, loopTotal: state.loopTotal, links: state.links
+          scenario: state.scenario, loopTotal: state.loopTotal, snapcutDataUrl: state.snapcutDataUrl || '', links: state.links
         }, null, 2)], { type: 'application/json' });
         const a = document.createElement('a');
         a.href = URL.createObjectURL(blob);
@@ -1248,7 +1231,9 @@
             state.mcSamples = Number(data.mcSamples) || 50000;
             state.scenario = data.scenario || 'compression';
             state.loopTotal = Number(data.loopTotal) || 0;
+            state.snapcutDataUrl = typeof data.snapcutDataUrl === 'string' ? data.snapcutDataUrl : '';
             state.links = data.links.slice(0, MAX_ROWS);
+            renderSnapcut();
             syncInputsFromState();
             recalcAndRender();
             showToast('已成功匯入專案檔');
@@ -1280,6 +1265,88 @@
       document.getElementById('btn-print').addEventListener('click', () => window.print());
 
 
+
+      // Snapcut Diagram Handling (Upload / Drag & Drop / Ctrl+V Paste / Clear)
+      function renderSnapcut() {
+        const preview = document.getElementById('snapcut-preview');
+        const placeholder = document.getElementById('snapcut-placeholder');
+        const clearBtn = document.getElementById('btn-clear-snapcut');
+        if (!preview || !placeholder || !clearBtn) return;
+        if (state.snapcutDataUrl) {
+          preview.src = state.snapcutDataUrl;
+          preview.classList.remove('hidden');
+          placeholder.classList.add('hidden');
+          clearBtn.classList.remove('hidden');
+        } else {
+          preview.removeAttribute('src');
+          preview.classList.add('hidden');
+          placeholder.classList.remove('hidden');
+          clearBtn.classList.add('hidden');
+        }
+      }
+
+      function loadSnapcutFile(file) {
+        if (!file || !file.type || !file.type.startsWith('image/')) {
+          showToast('請選擇圖片檔案 (PNG / JPG / WebP)');
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = ev => {
+          state.snapcutDataUrl = ev.target.result;
+          renderSnapcut();
+          try {
+            localStorage.setItem('ta_jacky_web_state_v1', JSON.stringify({
+              targetGap: state.targetGap, targetPlus: state.targetPlus, targetMinus: state.targetMinus,
+              oneSided: state.oneSided, kFactor: state.kFactor, mcSamples: state.mcSamples,
+              scenario: state.scenario, loopTotal: state.loopTotal, snapcutDataUrl: state.snapcutDataUrl, links: state.links
+            }));
+          } catch (_) {}
+          showToast('已更新產品堆疊截圖');
+        };
+        reader.readAsDataURL(file);
+      }
+
+      const snapcutInput = document.getElementById('snapcut-file-input');
+      const snapcutDropzone = document.getElementById('snapcut-dropzone');
+      document.getElementById('btn-upload-snapcut').addEventListener('click', () => snapcutInput.click());
+      snapcutDropzone.addEventListener('click', () => snapcutInput.click());
+      snapcutInput.addEventListener('change', e => {
+        if (e.target.files && e.target.files[0]) loadSnapcutFile(e.target.files[0]);
+        e.target.value = '';
+      });
+      document.getElementById('btn-clear-snapcut').addEventListener('click', () => {
+        state.snapcutDataUrl = '';
+        renderSnapcut();
+        recalcAndRender();
+        showToast('已清除產品堆疊截圖');
+      });
+      snapcutDropzone.addEventListener('dragover', e => {
+        e.preventDefault();
+        snapcutDropzone.classList.add('border-slate-900', 'bg-slate-100');
+      });
+      snapcutDropzone.addEventListener('dragleave', () => {
+        snapcutDropzone.classList.remove('border-slate-900', 'bg-slate-100');
+      });
+      snapcutDropzone.addEventListener('drop', e => {
+        e.preventDefault();
+        snapcutDropzone.classList.remove('border-slate-900', 'bg-slate-100');
+        if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]) {
+          loadSnapcutFile(e.dataTransfer.files[0]);
+        }
+      });
+      window.addEventListener('paste', e => {
+        const items = e.clipboardData && e.clipboardData.items;
+        if (!items) return;
+        for (let i = 0; i < items.length; i++) {
+          if (items[i].type && items[i].type.startsWith('image/')) {
+            const file = items[i].getAsFile();
+            if (file) {
+              loadSnapcutFile(file);
+              break;
+            }
+          }
+        }
+      });
 
       // Modals
       function openModal(id) {
@@ -1316,6 +1383,7 @@
 
       syncInputsFromState();
       renderVersionHistory();
+      renderSnapcut();
       recalcAndRender();
     })();
   </script>
