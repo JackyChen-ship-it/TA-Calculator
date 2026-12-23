@@ -1,0 +1,1323 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="author" content="Hung-Yueh, (Jacky) Chen" />
+  <title>公差分析計算機 | Tolerance Stack-up Calculator</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      color-scheme: light;
+    }
+    body {
+      font-family: 'Inter', 'Noto Sans TC', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .font-mono-num {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-variant-numeric: tabular-nums;
+    }
+    .nav-tab-active {
+      background-color: #0f172a;
+      color: #ffffff;
+    }
+    .nav-tab-inactive {
+      color: #475569;
+      background-color: transparent;
+    }
+    .nav-tab-inactive:hover {
+      background-color: #f1f5f9;
+      color: #0f172a;
+    }
+    .dppm-green {
+      background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%);
+      border-color: #10b981;
+      color: #065f46;
+    }
+    .dppm-yellow {
+      background: linear-gradient(135deg, #fefce8 0%, #fef08a 100%);
+      border-color: #eab308;
+      color: #854d0e;
+    }
+    .dppm-red {
+      background: linear-gradient(135deg, #fef2f2 0%, #fecaca 100%);
+      border-color: #ef4444;
+      color: #991b1b;
+    }
+    .modal-backdrop {
+      background-color: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(2px);
+    }
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #ffffff; }
+      .print-break-avoid { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+  <!-- Top Website Navbar -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-8 h-8 rounded-lg bg-slate-900 text-white flex items-center justify-center font-bold text-sm shrink-0">TA</div>
+        <div class="truncate">
+          <div class="font-bold text-sm sm:text-base text-slate-900 leading-tight truncate">公差分析計算機</div>
+          <div class="text-[11px] text-slate-500 leading-tight hidden sm:block">Tolerance Stack-up Calculator · WORST CASE / RSS / Monte Carlo</div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <span id="header-version-badge" class="px-2.5 py-1 rounded-full bg-slate-900 text-white text-xs font-mono-num font-semibold">V1.0</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Toast Banner -->
+  <div id="toast" class="fixed bottom-4 right-4 z-50 hidden px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs sm:text-sm shadow-lg transition"></div>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-5 space-y-5">
+
+    <!-- ==================== VIEW 1: CALCULATOR ==================== -->
+    <section id="view-calculator" class="view-section space-y-5">
+      <!-- Preset & Utility Toolbar -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-3.5 sm:p-4 shadow-sm flex flex-wrap items-center justify-between gap-3 no-print">
+        <div class="flex flex-wrap items-center gap-1.5">
+          <span class="text-xs font-semibold text-slate-500 mr-1">快速範本：</span>
+          <button type="button" data-preset="skill_v1" class="preset-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 transition">Skill-Lync v1 (常態)</button>
+          <button type="button" data-preset="skill_v2_uni" class="preset-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 transition">Skill-Lync v2 (不對稱/均勻)</button>
+          <button type="button" data-preset="blackrock" class="preset-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 transition">BlackRock 軸承組裝</button>
+          <button type="button" data-preset="baouch" class="preset-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 transition">Baouch 單邊下限</button>
+          <button type="button" data-preset="elastomer" class="preset-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-indigo-50 hover:bg-indigo-100 text-indigo-700 transition">彈性體壓縮範例</button>
+        </div>
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button type="button" id="btn-save-json" class="px-2.5 py-1.5 rounded-lg text-xs font-medium border border-slate-300 hover:bg-slate-50 text-slate-700 transition">匯出 JSON</button>
+          <label class="px-2.5 py-1.5 rounded-lg text-xs font-medium border border-slate-300 hover:bg-slate-50 text-slate-700 transition cursor-pointer">
+            匯入 JSON
+            <input type="file" id="input-load-json" accept=".json" class="hidden" />
+          </label>
+          <button type="button" id="btn-export-csv" class="px-2.5 py-1.5 rounded-lg text-xs font-medium border border-slate-300 hover:bg-slate-50 text-slate-700 transition">匯出 CSV</button>
+          <button type="button" id="btn-print" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-900 hover:bg-slate-800 text-white transition">列印 / PDF</button>
+        </div>
+      </div>
+
+      <!-- Section 1 & 2: Mode, Parameters & Target -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <!-- Analysis Mode & Statistical Settings -->
+        <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-4">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <h2 class="text-sm font-bold text-slate-900">1. 分析模式與統計參數</h2>
+              <button type="button" id="btn-mode-help" class="w-5 h-5 rounded-full border border-slate-400 text-slate-600 hover:bg-slate-900 hover:text-white hover:border-slate-900 text-xs font-bold flex items-center justify-center transition" title="查看模式說明">?</button>
+            </div>
+            <span class="text-[11px] font-medium text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">三法同步即時計算</span>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2">
+            <button type="button" data-mode="wc" class="mode-btn px-3 py-2 rounded-xl border text-xs sm:text-sm font-semibold transition">WORST CASE</button>
+            <button type="button" data-mode="rss" class="mode-btn px-3 py-2 rounded-xl border text-xs sm:text-sm font-semibold transition">RSS 均方根</button>
+            <button type="button" data-mode="mc" class="mode-btn px-3 py-2 rounded-xl border text-xs sm:text-sm font-semibold transition">蒙地卡羅法</button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+            <div>
+              <label for="input-k-preset" class="block text-xs font-medium text-slate-600 mb-1">統計偏移 / Bender 係數 (k)</label>
+              <div class="flex gap-2">
+                <select id="input-k-preset" class="w-1/2 rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-slate-900">
+                  <option value="1.0">1.0 (標準 RSS)</option>
+                  <option value="1.5">1.5 (Bender 保守)</option>
+                  <option value="custom">自訂數值</option>
+                </select>
+                <input type="number" id="input-k-value" step="0.05" min="0.5" max="3.0" value="1.0" class="w-1/2 rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-mono-num focus:outline-none focus:ring-2 focus:ring-slate-900" />
+              </div>
+            </div>
+            <div>
+              <label for="input-mc-samples" class="block text-xs font-medium text-slate-600 mb-1">蒙地卡羅抽樣次數 N (100 ~ 1,000,000)</label>
+              <div class="flex gap-2">
+                <input type="number" id="input-mc-samples" step="10000" min="100" max="1000000" value="50000" class="flex-1 rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-mono-num focus:outline-none focus:ring-2 focus:ring-slate-900" />
+                <button type="button" id="btn-rerun-mc" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-medium transition whitespace-nowrap">重新抽樣</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Elastomer Scenario Selector -->
+          <div class="pt-2 border-t border-slate-100 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-bold text-slate-800">彈性體分析情境</span>
+                <button type="button" id="btn-elastomer-help" class="w-5 h-5 rounded-full border border-indigo-400 text-indigo-700 hover:bg-indigo-600 hover:text-white hover:border-indigo-600 text-xs font-bold flex items-center justify-center transition" title="查看情境一、二A、二B 說明">?</button>
+              </div>
+              <span id="elastomer-summary-badge" class="text-[11px] text-slate-500">目前無彈性體零件</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              <select id="select-elastomer-scenario" class="sm:col-span-2 rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-indigo-600">
+                <option value="compression">情境一：彈性體壓縮率檢核（泡棉 / 矽膠墊片）</option>
+                <option value="hard_stop">情境二 A：剛性止檔間隙（自動排除彈性體）</option>
+                <option value="floating">情境二 B：浮動支撐（彈性體納入公差鍊）</option>
+              </select>
+              <select id="select-elastomer-target" class="rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-indigo-600">
+                <option value="all">全部彈性體總厚</option>
+              </select>
+            </div>
+            <div id="elastomer-compression-bar" class="hidden bg-indigo-50/70 border border-indigo-200 rounded-xl p-2.5 flex flex-wrap items-center gap-2 text-xs">
+              <span class="font-semibold text-indigo-900">壓縮率代入 TARGET：</span>
+              <label class="flex items-center gap-1 text-indigo-800">最小%
+                <input type="number" id="input-comp-min" value="20" min="0" max="90" step="1" class="w-14 rounded border border-indigo-300 px-1.5 py-0.5 bg-white font-mono-num" />
+              </label>
+              <label class="flex items-center gap-1 text-indigo-800">目標%
+                <input type="number" id="input-comp-nom" value="30" min="0" max="90" step="1" class="w-14 rounded border border-indigo-300 px-1.5 py-0.5 bg-white font-mono-num" />
+              </label>
+              <label class="flex items-center gap-1 text-indigo-800">最大%
+                <input type="number" id="input-comp-max" value="50" min="0" max="95" step="1" class="w-14 rounded border border-indigo-300 px-1.5 py-0.5 bg-white font-mono-num" />
+              </label>
+              <button type="button" id="btn-apply-compression" class="ml-auto px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-medium transition">代入 TARGET</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Target Spec Card -->
+        <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-col justify-between space-y-3">
+          <div class="space-y-3">
+            <div class="flex items-center justify-between">
+              <h2 class="text-sm font-bold text-slate-900">2. 目標規格 TARGET (GAP, mm)</h2>
+              <label class="flex items-center gap-1.5 text-xs font-medium text-slate-700 cursor-pointer">
+                <input type="checkbox" id="input-one-sided" class="rounded border-slate-300 text-slate-900 focus:ring-slate-900" />
+                僅檢核下限 (LSL)
+              </label>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2.5">
+              <div>
+                <label for="input-target-gap" class="block text-xs font-medium text-slate-600 mb-1">目標值</label>
+                <input type="number" id="input-target-gap" step="0.01" value="0.55" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-sm font-mono-num focus:outline-none focus:ring-2 focus:ring-slate-900" />
+              </div>
+              <div>
+                <label for="input-target-plus" class="block text-xs font-medium text-slate-600 mb-1">+Tol (上公差)</label>
+                <input type="number" id="input-target-plus" step="0.01" min="0" value="0.45" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-sm font-mono-num focus:outline-none focus:ring-2 focus:ring-slate-900" />
+              </div>
+              <div>
+                <label for="input-target-minus" class="block text-xs font-medium text-slate-600 mb-1">-Tol (下公差)</label>
+                <input type="number" id="input-target-minus" step="0.01" min="0" value="0.45" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-sm font-mono-num focus:outline-none focus:ring-2 focus:ring-slate-900" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5 bg-slate-50 rounded-xl p-3 border border-slate-200/80">
+              <div>
+                <div class="text-[11px] text-slate-500">規格下限 LSL</div>
+                <div id="disp-lsl" class="text-base font-bold font-mono-num text-slate-900">0.100 mm</div>
+              </div>
+              <div>
+                <div class="text-[11px] text-slate-500">規格上限 USL</div>
+                <div id="disp-usl" class="text-base font-bold font-mono-num text-slate-900">1.000 mm</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Loop Closure Check -->
+          <div class="bg-slate-50 rounded-xl p-3 border border-slate-200/80 space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <label for="input-loop-total" class="text-xs font-semibold text-slate-700">迴圈值 (總長檢核, mm)</label>
+              <span id="loop-status-badge" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">閉合 Δ = 0.000</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <input type="number" id="input-loop-total" step="0.01" value="0.50" class="w-28 rounded-lg border border-slate-300 px-2 py-1 text-xs font-mono-num bg-white focus:outline-none focus:ring-2 focus:ring-slate-900" />
+              <button type="button" id="btn-sync-loop" class="px-2 py-1 rounded-lg text-[11px] font-medium bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 transition">同步設計總和</button>
+              <span class="text-[11px] text-slate-500 ml-auto font-mono-num">Σ設計值: <strong id="disp-nom-sum" class="text-slate-800">0.500</strong></span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Real-Time 3-Method KPI Comparison Cards -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 print-break-avoid">
+        <!-- WORST CASE Card -->
+        <div id="card-wc" class="rounded-2xl border-2 p-4 shadow-sm transition cursor-pointer">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-bold uppercase tracking-wide">WORST CASE 極值法</span>
+            <span id="badge-wc" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-white/70">檢視中</span>
+          </div>
+          <div class="flex items-baseline justify-between gap-2">
+            <div>
+              <div class="text-[11px] opacity-75">預估不良率 (DPPM)</div>
+              <div id="kpi-wc-dppm" class="text-2xl font-extrabold font-mono-num">0</div>
+            </div>
+            <div class="text-right">
+              <div class="text-[11px] opacity-75">良率 / Cpk</div>
+              <div id="kpi-wc-yield" class="text-sm font-bold font-mono-num">100.00%</div>
+            </div>
+          </div>
+          <div class="mt-2.5 pt-2 border-t border-current/15 flex justify-between text-xs font-mono-num">
+            <span>區間: <strong id="kpi-wc-range">0.000 ~ 0.000</strong></span>
+            <span>±Tol: <strong id="kpi-wc-tol">0.000</strong></span>
+          </div>
+        </div>
+
+        <!-- RSS Card -->
+        <div id="card-rss" class="rounded-2xl border-2 p-4 shadow-sm transition cursor-pointer">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-bold uppercase tracking-wide">RSS 均方根法 (<span id="label-rss-k">k=1.0</span>)</span>
+            <span id="badge-rss" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-white/70">標準</span>
+          </div>
+          <div class="flex items-baseline justify-between gap-2">
+            <div>
+              <div class="text-[11px] opacity-75">預估不良率 (DPPM)</div>
+              <div id="kpi-rss-dppm" class="text-2xl font-extrabold font-mono-num">0</div>
+            </div>
+            <div class="text-right">
+              <div class="text-[11px] opacity-75">良率 / Cpk</div>
+              <div id="kpi-rss-yield" class="text-sm font-bold font-mono-num">100.00%</div>
+            </div>
+          </div>
+          <div class="mt-2.5 pt-2 border-t border-current/15 flex justify-between text-xs font-mono-num">
+            <span>±3σ: <strong id="kpi-rss-range">0.000 ~ 0.000</strong></span>
+            <span>σ: <strong id="kpi-rss-sigma">0.0000</strong></span>
+          </div>
+        </div>
+
+        <!-- Monte Carlo Card -->
+        <div id="card-mc" class="rounded-2xl border-2 p-4 shadow-sm transition cursor-pointer">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-bold uppercase tracking-wide">蒙地卡羅法 (N=<span id="label-mc-n">50,000</span>)</span>
+            <span id="badge-mc" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-white/70">模擬</span>
+          </div>
+          <div class="flex items-baseline justify-between gap-2">
+            <div>
+              <div class="text-[11px] opacity-75">實測不良率 (DPPM)</div>
+              <div id="kpi-mc-dppm" class="text-2xl font-extrabold font-mono-num">0</div>
+            </div>
+            <div class="text-right">
+              <div class="text-[11px] opacity-75">良率 / Cpk</div>
+              <div id="kpi-mc-yield" class="text-sm font-bold font-mono-num">100.00%</div>
+            </div>
+          </div>
+          <div class="mt-2.5 pt-2 border-t border-current/15 flex justify-between text-xs font-mono-num">
+            <span>±3σ: <strong id="kpi-mc-range">0.000 ~ 0.000</strong></span>
+            <span>均值: <strong id="kpi-mc-mean">0.0000</strong></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Section 3: Tolerance Chain Input Table -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="px-4 py-3 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-bold text-slate-900">3. 公差鍊輸入表 (A ~ O，最多 15 環，單位 mm)</h2>
+            <p class="text-[11px] text-slate-500">支援正負方向、不對稱公差、常態 / 均勻 / 三角分佈與剛性體 / 彈性體切換</p>
+          </div>
+          <div class="flex items-center gap-2 no-print">
+            <button type="button" id="btn-add-row" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-medium transition">+ 新增尺寸環</button>
+            <button type="button" id="btn-clear-rows" class="px-2.5 py-1.5 rounded-lg border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs font-medium transition">清空重置</button>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-50 border-b border-slate-200 text-slate-600 whitespace-nowrap">
+                <th class="py-2.5 px-2.5 font-semibold text-center w-14">編號</th>
+                <th class="py-2.5 px-2.5 font-semibold min-w-[130px]">零件尺寸說明</th>
+                <th class="py-2.5 px-2 font-semibold w-24">性質</th>
+                <th class="py-2.5 px-2 font-semibold text-center w-16">方向</th>
+                <th class="py-2.5 px-2 font-semibold text-right w-24">設計值</th>
+                <th class="py-2.5 px-2 font-semibold text-right w-20">+Tol</th>
+                <th class="py-2.5 px-2 font-semibold text-right w-20">-Tol</th>
+                <th class="py-2.5 px-2 font-semibold w-24">機率分佈</th>
+                <th class="py-2.5 px-2 font-semibold text-right w-20">Cpk</th>
+                <th class="py-2.5 px-2 font-semibold text-right w-20">σ (mm)</th>
+                <th class="py-2.5 px-2 font-semibold text-right w-20">貢獻度 %</th>
+                <th class="py-2.5 px-2 font-semibold text-center w-10 no-print">刪</th>
+              </tr>
+            </thead>
+            <tbody id="chain-tbody" class="divide-y divide-slate-100"></tbody>
+            <tfoot class="bg-slate-50/90 border-t border-slate-200 font-semibold text-slate-800">
+              <tr>
+                <td colspan="4" class="py-2.5 px-3 text-right">有效公差鍊統計加總：</td>
+                <td id="foot-nom-sum" class="py-2.5 px-2 text-right font-mono-num">0.000</td>
+                <td colspan="2" id="foot-mean-sum" class="py-2.5 px-2 text-right font-mono-num text-slate-600">均值 0.000</td>
+                <td colspan="2" id="foot-wc-tol" class="py-2.5 px-2 text-right font-mono-num">WC ±0.000</td>
+                <td id="foot-rss-sigma" class="py-2.5 px-2 text-right font-mono-num">0.0000</td>
+                <td class="py-2.5 px-2 text-right font-mono-num">100.0%</td>
+                <td class="no-print"></td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+      </div>
+
+      <!-- Section 4: Interactive Charts -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 print-break-avoid">
+        <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+          <div class="flex items-center justify-between mb-2">
+            <h3 class="text-sm font-bold text-slate-900">間隙分佈圖 (蒙地卡羅直方圖 vs RSS 常態曲線)</h3>
+            <span id="chart-spec-legend" class="text-[11px] font-mono-num text-slate-500">LSL / USL</span>
+          </div>
+          <div class="relative h-72 w-full">
+            <canvas id="dist-chart"></canvas>
+          </div>
+        </div>
+        <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+          <div class="flex items-center justify-between mb-2">
+            <h3 class="text-sm font-bold text-slate-900">各零件公差貢獻度排行 (%)</h3>
+            <span id="contrib-mode-label" class="text-[11px] text-slate-500">依變異數 RSS %</span>
+          </div>
+          <div class="relative h-72 w-full">
+            <canvas id="contrib-chart"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer & Version History -->
+  <footer class="border-t border-slate-200 bg-white mt-8 py-5 no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 space-y-3 text-xs text-slate-500">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>公差分析計算機 · 演算法與核心規格設計：<strong class="text-slate-700">Hung-Yueh, (Jacky) Chen</strong></div>
+        <div class="flex items-center gap-2">
+          <span>純瀏覽器端運算 · 所有設計尺寸均保留於本機</span>
+          <span id="footer-version-badge" class="px-2 py-0.5 rounded-md bg-slate-100 border border-slate-200 text-slate-800 font-mono-num font-bold">V1.0</span>
+        </div>
+      </div>
+
+      <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-3">
+        <div class="flex items-center justify-between mb-2">
+          <span class="font-bold text-slate-700">版本更新紀錄 (Version History)</span>
+          <span id="footer-last-updated" class="font-mono-num text-[11px] text-slate-500">最後更新：2026-12-23</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-[11px] sm:text-xs">
+            <thead>
+              <tr class="border-b border-slate-200 text-slate-500 whitespace-nowrap">
+                <th class="py-1.5 pr-3 font-semibold w-16">版本</th>
+                <th class="py-1.5 pr-3 font-semibold w-28">修改日期</th>
+                <th class="py-1.5 font-semibold">修改內容說明</th>
+              </tr>
+            </thead>
+            <tbody id="version-history-tbody" class="divide-y divide-slate-200/70 text-slate-700"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Modal: Mode Help -->
+  <div id="modal-mode-help" class="fixed inset-0 z-50 hidden modal-backdrop items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-5 shadow-2xl space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-slate-900">分析模式與參數說明</h3>
+        <button type="button" data-close-modal="modal-mode-help" class="text-slate-400 hover:text-slate-800 text-lg font-bold px-2">✕</button>
+      </div>
+      <div class="text-xs sm:text-sm text-slate-600 space-y-2.5 leading-relaxed">
+        <p><strong class="text-slate-900">WORST CASE（極值法）</strong>：假設每個零件同時落在最壞極限，最保守，適合安全關鍵或小批量高單價機構。</p>
+        <p><strong class="text-slate-900">RSS（均方根法）</strong>：假設各零件尺寸獨立變異，以變異數平方和開根號計算 ±3σ。可調整 <strong>Bender 偏移係數 k=1.5</strong> 來涵蓋長期製程中心飄移。</p>
+        <p><strong class="text-slate-900">蒙地卡羅法（Monte Carlo）</strong>：直接依各零件設定的機率分佈（常態、均勻、三角）進行 N 次隨機組裝模擬，特別適合含均勻分佈或混合分佈的精確良率評估。</p>
+      </div>
+      <div class="text-right pt-1">
+        <button type="button" data-close-modal="modal-mode-help" class="px-4 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-medium">了解</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Elastomer Help -->
+  <div id="modal-elastomer-help" class="fixed inset-0 z-50 hidden modal-backdrop items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-5 shadow-2xl space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-slate-900">彈性體分析情境說明</h3>
+        <button type="button" data-close-modal="modal-elastomer-help" class="text-slate-400 hover:text-slate-800 text-lg font-bold px-2">✕</button>
+      </div>
+      <div class="text-xs sm:text-sm text-slate-600 space-y-2.5 leading-relaxed">
+        <p><strong class="text-indigo-900">情境一：彈性體壓縮率檢核</strong> — 適用於泡棉、Poron、矽膠防水圈等受壓零件。可選擇單一彈性體（t0、t1…）或總厚度，輸入目標壓縮率（%），系統自動換算壓縮後厚度上下限並代入 TARGET。</p>
+        <p><strong class="text-indigo-900">情境二 A：剛性止檔間隙（Hard Stop）</strong> — 當結構具備剛性柱/止檔面決定最終間隙時，系統自動將標記為「彈性體」的列排除於公差鍊計算外（保留在表格供記錄）。</p>
+        <p><strong class="text-indigo-900">情境二 B：浮動支撐</strong> — 無剛性止檔、由彈性體自然撐住間隙的情境，所有彈性體均納入公差鍊參與堆疊計算。</p>
+      </div>
+      <div class="text-right pt-1">
+        <button type="button" data-close-modal="modal-elastomer-help" class="px-4 py-1.5 rounded-lg bg-indigo-600 text-white text-xs font-medium">了解</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const LETTERS = 'ABCDEFGHIJKLMNO'.split('');
+      const MAX_ROWS = 15;
+
+      // Preset Datasets (Exact verified datasets)
+      const PRESETS = {
+        skill_v1: {
+          name: 'Skill-Lync v1 (ISO 2768-m 常態)',
+          targetGap: 0.55, targetPlus: 0.45, targetMinus: 0.45, oneSided: false,
+          kFactor: 1.0, mcSamples: 50000, scenario: 'compression', loopTotal: 0.50,
+          links: [
+            { name: '槽寬 Slot A', bodyType: '剛性體', sign: 1, nominal: 60.0, tolPlus: 0.30, tolMinus: -0.30, distType: 'normal', cpk: 1.0 },
+            { name: '導塊 Guide block B', bodyType: '剛性體', sign: -1, nominal: 25.0, tolPlus: 0.20, tolMinus: -0.20, distType: 'normal', cpk: 1.0 },
+            { name: '襯套法蘭 Bushing C', bodyType: '剛性體', sign: -1, nominal: 20.0, tolPlus: 0.20, tolMinus: -0.20, distType: 'normal', cpk: 1.0 },
+            { name: '墊塊 Spacer D', bodyType: '剛性體', sign: -1, nominal: 12.0, tolPlus: 0.20, tolMinus: -0.20, distType: 'normal', cpk: 1.0 },
+            { name: '止推墊片 Washer E', bodyType: '剛性體', sign: -1, nominal: 2.5, tolPlus: 0.10, tolMinus: -0.10, distType: 'normal', cpk: 1.0 }
+          ]
+        },
+        skill_v2_uni: {
+          name: 'Skill-Lync v2 (不對稱公差 + 均勻分佈)',
+          targetGap: 0.55, targetPlus: 0.45, targetMinus: 0.45, oneSided: false,
+          kFactor: 1.0, mcSamples: 50000, scenario: 'compression', loopTotal: 0.50,
+          links: [
+            { name: '槽寬 Slot A (+0.10/0)', bodyType: '剛性體', sign: 1, nominal: 60.0, tolPlus: 0.10, tolMinus: 0.0, distType: 'uniform', cpk: 1.0 },
+            { name: '導塊 Guide block B', bodyType: '剛性體', sign: -1, nominal: 25.0, tolPlus: 0.05, tolMinus: -0.05, distType: 'uniform', cpk: 1.0 },
+            { name: '襯套法蘭 Bushing C', bodyType: '剛性體', sign: -1, nominal: 20.0, tolPlus: 0.20, tolMinus: -0.20, distType: 'uniform', cpk: 1.0 },
+            { name: '墊塊 Spacer D', bodyType: '剛性體', sign: -1, nominal: 12.0, tolPlus: 0.20, tolMinus: -0.20, distType: 'uniform', cpk: 1.0 },
+            { name: '止推墊片 Washer E', bodyType: '剛性體', sign: -1, nominal: 2.5, tolPlus: 0.05, tolMinus: -0.05, distType: 'uniform', cpk: 1.0 }
+          ]
+        },
+        blackrock: {
+          name: 'BlackRock Engineering 軸承組裝',
+          targetGap: 0.40, targetPlus: 0.20, targetMinus: 0.20, oneSided: false,
+          kFactor: 1.0, mcSamples: 50000, scenario: 'compression', loopTotal: 0.50,
+          links: [
+            { name: '殼體深度 Housing A', bodyType: '剛性體', sign: 1, nominal: 100.0, tolPlus: 0.15, tolMinus: -0.15, distType: 'normal', cpk: 1.0 },
+            { name: '軸承 1 Bearing B', bodyType: '剛性體', sign: -1, nominal: 20.0, tolPlus: 0.05, tolMinus: -0.05, distType: 'normal', cpk: 1.0 },
+            { name: '隔套 Spacer C', bodyType: '剛性體', sign: -1, nominal: 15.0, tolPlus: 0.10, tolMinus: -0.10, distType: 'normal', cpk: 1.0 },
+            { name: '軸承 2 Bearing D', bodyType: '剛性體', sign: -1, nominal: 20.0, tolPlus: 0.05, tolMinus: -0.05, distType: 'normal', cpk: 1.0 },
+            { name: '軸長 Shaft E', bodyType: '剛性體', sign: -1, nominal: 44.5, tolPlus: 0.10, tolMinus: -0.10, distType: 'normal', cpk: 1.0 }
+          ]
+        },
+        baouch: {
+          name: 'Baouch.fr 單邊下限間隙',
+          targetGap: 0.50, targetPlus: 0.0, targetMinus: 0.15, oneSided: true,
+          kFactor: 1.0, mcSamples: 50000, scenario: 'compression', loopTotal: 0.50,
+          links: [
+            { name: '外殼內寬 Housing a', bodyType: '剛性體', sign: 1, nominal: 50.0, tolPlus: 0.10, tolMinus: -0.10, distType: 'normal', cpk: 1.0 },
+            { name: '零件 Part b', bodyType: '剛性體', sign: -1, nominal: 20.0, tolPlus: 0.05, tolMinus: -0.05, distType: 'normal', cpk: 1.0 },
+            { name: '零件 Part c', bodyType: '剛性體', sign: -1, nominal: 29.5, tolPlus: 0.05, tolMinus: -0.05, distType: 'normal', cpk: 1.0 }
+          ]
+        },
+        elastomer: {
+          name: '防水矽膠 / Poron 壓縮率檢核範例',
+          targetGap: 0.70, targetPlus: 0.10, targetMinus: 0.20, oneSided: false,
+          kFactor: 1.0, mcSamples: 50000, scenario: 'compression', loopTotal: 0.70,
+          links: [
+            { name: '上蓋止檔柱高度', bodyType: '剛性體', sign: 1, nominal: 5.00, tolPlus: 0.05, tolMinus: -0.05, distType: 'normal', cpk: 1.33 },
+            { name: 'PCB 厚度', bodyType: '剛性體', sign: -1, nominal: 1.20, tolPlus: 0.08, tolMinus: -0.08, distType: 'normal', cpk: 1.33 },
+            { name: '機構支架高度', bodyType: '剛性體', sign: -1, nominal: 3.10, tolPlus: 0.05, tolMinus: -0.05, distType: 'normal', cpk: 1.33 },
+            { name: 'Poron 泡棉原厚', bodyType: '彈性體', sign: 1, nominal: 1.00, tolPlus: 0.10, tolMinus: -0.10, distType: 'normal', cpk: 1.33 }
+          ]
+        }
+      };
+
+      // Application State
+      let state = {
+        activeView: 'calculator',
+        activeMode: 'rss',
+        targetGap: 0.55,
+        targetPlus: 0.45,
+        targetMinus: 0.45,
+        oneSided: false,
+        kFactor: 1.0,
+        mcSamples: 50000,
+        scenario: 'compression',
+        elastomerTargetKey: 'all',
+        loopTotal: 0.50,
+        links: JSON.parse(JSON.stringify(PRESETS.skill_v1.links)),
+        lastResult: null
+      };
+
+      let distChart = null;
+      let contribChart = null;
+
+      // Exact Error Function (Abramowitz & Stegun 7.1.26, max error < 1.5e-7)
+      function erf(x) {
+        const sign = x >= 0 ? 1 : -1;
+        const ax = Math.abs(x);
+        const t = 1.0 / (1.0 + 0.3275911 * ax);
+        const y = 1.0 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-ax * ax);
+        return sign * y;
+      }
+
+      function normalCdf(z) {
+        return 0.5 * (1.0 + erf(z / Math.SQRT2));
+      }
+
+      function normalPdf(x, mean, sigma) {
+        if (sigma <= 0) return 0;
+        const z = (x - mean) / sigma;
+        return Math.exp(-0.5 * z * z) / (sigma * Math.sqrt(2.0 * Math.PI));
+      }
+
+      // Box-Muller Standard Normal RNG
+      function randn() {
+        let u = 0, v = 0;
+        while (u === 0) u = Math.random();
+        while (v === 0) v = Math.random();
+        return Math.sqrt(-2.0 * Math.log(u)) * Math.cos(2.0 * Math.PI * v);
+      }
+
+      // Symmetric Triangular RNG on [-a, +a] with mode 0
+      function randTriangular(a) {
+        const u = Math.random();
+        return u < 0.5 ? a * (Math.sqrt(2 * u) - 1) : a * (1 - Math.sqrt(2 * (1 - u)));
+      }
+
+      // Core Calculation Engine (1-to-1 parity with TA_Jacky.py)
+      function computeToleranceAnalysis(params) {
+        const tPlus = Math.max(0, Number(params.targetPlus) || 0);
+        const tMinus = Math.max(0, Number(params.targetMinus) || 0);
+        const targetGap = Number(params.targetGap) || 0;
+        const lsl = targetGap - tMinus;
+        const usl = params.oneSided ? Infinity : (targetGap + tPlus);
+        const nSamples = Math.min(1000000, Math.max(100, Math.round(Number(params.mcSamples) || 50000)));
+        const kEff = Math.min(3.0, Math.max(0.5, Number(params.kFactor) || 1.0));
+        const scenario = params.scenario || 'compression';
+
+        const links = params.links.slice(0, MAX_ROWS).map((r, idx) => {
+          const sign = Number(r.sign) >= 0 ? 1 : -1;
+          const nom = Number(r.nominal) || 0;
+          const pVal = Number(r.tolPlus) || 0;
+          const mVal = Number(r.tolMinus) || 0;
+          const upper = Math.max(pVal, mVal);
+          const lower = Math.min(pVal, mVal);
+          const bodyType = r.bodyType === '彈性體' ? '彈性體' : '剛性體';
+          const distType = ['normal', 'uniform', 'triangular'].includes(r.distType) ? r.distType : 'normal';
+          const excluded = (scenario === 'hard_stop' && bodyType === '彈性體');
+          const mean = nom + (upper + lower) / 2.0;
+          const halfTol = (upper - lower) / 2.0;
+          const cpk = Math.max(0.01, Number(r.cpk) || 1.33);
+
+          let rawSigma = 0;
+          if (halfTol > 0) {
+            if (distType === 'uniform') rawSigma = halfTol / Math.sqrt(3.0);
+            else if (distType === 'triangular') rawSigma = halfTol / Math.sqrt(6.0);
+            else rawSigma = halfTol / (3.0 * cpk);
+          }
+          const sigma = excluded ? 0 : rawSigma;
+          return {
+            code: LETTERS[idx],
+            name: r.name || ('尺寸 ' + LETTERS[idx]),
+            bodyType,
+            distType,
+            excluded,
+            sign,
+            nominal: nom,
+            upper,
+            lower,
+            mean,
+            halfTol: excluded ? 0 : halfTol,
+            cpk,
+            sigma,
+            variance: sigma * sigma,
+            elastomerTag: ''
+          };
+        });
+
+        const elastomers = [];
+        let elIdx = 0;
+        links.forEach(l => {
+          if (l.bodyType === '彈性體') {
+            l.elastomerTag = 't' + elIdx;
+            elastomers.push({ key: String(elIdx), tag: l.elastomerTag, code: l.code, name: l.name, thickness: Math.abs(l.nominal) });
+            elIdx++;
+          }
+        });
+
+        const activeLinks = links.filter(l => !l.excluded);
+        const totalMean = activeLinks.reduce((s, l) => s + l.sign * l.mean, 0);
+        const totalNom = activeLinks.reduce((s, l) => s + l.sign * l.nominal, 0);
+        const wcTol = activeLinks.reduce((s, l) => s + l.halfTol, 0);
+        const totalVar = activeLinks.reduce((s, l) => s + l.variance, 0);
+        const rssSigma = Math.sqrt(totalVar) * kEff;
+        const rss3Sigma = 3.0 * rssSigma;
+
+        const wcContribs = links.map(l => wcTol > 0 ? (l.halfTol / wcTol) * 100 : 0);
+        const rssContribs = links.map(l => totalVar > 0 ? (l.variance / totalVar) * 100 : 0);
+
+        // 1. WORST CASE
+        const wcMin = totalMean - wcTol;
+        const wcMax = totalMean + wcTol;
+        let wcBelow = 0, wcAbove = 0;
+        if (wcTol === 0) {
+          wcBelow = totalMean < lsl ? 1 : 0;
+          wcAbove = totalMean > usl ? 1 : 0;
+        } else {
+          const span = wcMax - wcMin;
+          if (wcMin < lsl) wcBelow = Math.min(span, Math.max(0, lsl - wcMin)) / span;
+          if (Number.isFinite(usl) && wcMax > usl) wcAbove = Math.min(span, Math.max(0, wcMax - usl)) / span;
+        }
+        const wcOos = Math.min(1, wcBelow + wcAbove);
+        const wcDppm = wcOos * 1e6;
+        let wcCpk = 0;
+        if (wcTol > 0) {
+          const cpl = (totalMean - lsl) / wcTol;
+          const cpu = Number.isFinite(usl) ? (usl - totalMean) / wcTol : Infinity;
+          wcCpk = Math.min(cpl, cpu);
+        } else {
+          wcCpk = wcOos === 0 ? 9.99 : 0;
+        }
+
+        // 2. RSS
+        const rssMin = totalMean - rss3Sigma;
+        const rssMax = totalMean + rss3Sigma;
+        let rssBelow = 0, rssAbove = 0;
+        if (rssSigma === 0) {
+          rssBelow = totalMean < lsl ? 1 : 0;
+          rssAbove = totalMean > usl ? 1 : 0;
+        } else {
+          rssBelow = normalCdf((lsl - totalMean) / rssSigma);
+          rssAbove = Number.isFinite(usl) ? (1.0 - normalCdf((usl - totalMean) / rssSigma)) : 0;
+        }
+        const rssOos = Math.min(1, Math.max(0, rssBelow + rssAbove));
+        const rssDppm = rssOos * 1e6;
+        let rssCpk = 0;
+        if (rssSigma > 0) {
+          const cpl = (totalMean - lsl) / (3.0 * rssSigma);
+          const cpu = Number.isFinite(usl) ? (usl - totalMean) / (3.0 * rssSigma) : Infinity;
+          rssCpk = Math.min(cpl, cpu);
+        } else {
+          rssCpk = rssOos === 0 ? 9.99 : 0;
+        }
+
+        // 3. MONTE CARLO
+        const gaps = new Float64Array(nSamples);
+        let sumG = 0, sumSq = 0, mcMin = Infinity, mcMax = -Infinity;
+        let belowCnt = 0, aboveCnt = 0;
+
+        for (let i = 0; i < nSamples; i++) {
+          let g = 0;
+          for (let j = 0; j < activeLinks.length; j++) {
+            const l = activeLinks[j];
+            let dev = 0;
+            if (l.halfTol > 0) {
+              if (l.distType === 'uniform') {
+                dev = (Math.random() * 2.0 - 1.0) * l.halfTol;
+              } else if (l.distType === 'triangular') {
+                dev = randTriangular(l.halfTol);
+              } else {
+                dev = randn() * l.sigma;
+              }
+            }
+            g += l.sign * (l.mean + dev * kEff);
+          }
+          gaps[i] = g;
+          sumG += g;
+          sumSq += g * g;
+          if (g < mcMin) mcMin = g;
+          if (g > mcMax) mcMax = g;
+          if (g < lsl) belowCnt++;
+          if (Number.isFinite(usl) && g > usl) aboveCnt++;
+        }
+
+        const mcMean = sumG / nSamples;
+        const mcVar = Math.max(0, (sumSq / nSamples) - mcMean * mcMean);
+        const mcSigma = Math.sqrt(mcVar);
+        const mc3Sigma = 3.0 * mcSigma;
+        const mcOos = (belowCnt + aboveCnt) / nSamples;
+        const mcDppm = mcOos * 1e6;
+        let mcCpk = 0;
+        if (mcSigma > 0) {
+          const cpl = (mcMean - lsl) / (3.0 * mcSigma);
+          const cpu = Number.isFinite(usl) ? (usl - mcMean) / (3.0 * mcSigma) : Infinity;
+          mcCpk = Math.min(cpl, cpu);
+        } else {
+          mcCpk = mcOos === 0 ? 9.99 : 0;
+        }
+
+        return {
+          lsl, usl, nSamples, kEff, links, elastomers,
+          totalNom, totalMean,
+          wcContribs, rssContribs,
+          wc: { min: wcMin, max: wcMax, tol: wcTol, dppm: wcDppm, yieldPct: (1 - wcOos) * 100, cpk: wcCpk },
+          rss: { min: rssMin, max: rssMax, sigma: rssSigma, threeSigma: rss3Sigma, dppm: rssDppm, yieldPct: (1 - rssOos) * 100, cpk: rssCpk },
+          mc: { mean: mcMean, sigma: mcSigma, threeSigma: mc3Sigma, min: mcMean - mc3Sigma, max: mcMean + mc3Sigma, obsMin: mcMin, obsMax: mcMax, dppm: mcDppm, yieldPct: (1 - mcOos) * 100, cpk: mcCpk, gaps }
+        };
+      }
+
+      function dppmClass(dppm) {
+        if (dppm < 10000) return 'dppm-green';
+        if (dppm < 100000) return 'dppm-yellow';
+        return 'dppm-red';
+      }
+
+      function fmt(val, dec = 3) {
+        if (!Number.isFinite(val)) return '∞';
+        return Number(val).toFixed(dec);
+      }
+
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.remove('hidden');
+        clearTimeout(el._t);
+        el._t = setTimeout(() => el.classList.add('hidden'), 2600);
+      }
+
+      function syncInputsFromState() {
+        document.getElementById('input-target-gap').value = state.targetGap;
+        document.getElementById('input-target-plus').value = state.targetPlus;
+        document.getElementById('input-target-minus').value = state.targetMinus;
+        document.getElementById('input-one-sided').checked = state.oneSided;
+        document.getElementById('input-target-plus').disabled = state.oneSided;
+        document.getElementById('input-target-plus').classList.toggle('opacity-40', state.oneSided);
+        document.getElementById('input-k-value').value = state.kFactor;
+        const kPreset = document.getElementById('input-k-preset');
+        kPreset.value = (state.kFactor === 1.0) ? '1.0' : (state.kFactor === 1.5 ? '1.5' : 'custom');
+        document.getElementById('input-mc-samples').value = state.mcSamples;
+        document.getElementById('select-elastomer-scenario').value = state.scenario;
+        document.getElementById('input-loop-total').value = state.loopTotal;
+      }
+
+      function renderModeButtons() {
+        document.querySelectorAll('.mode-btn').forEach(btn => {
+          const active = btn.dataset.mode === state.activeMode;
+          btn.className = 'mode-btn px-3 py-2 rounded-xl border text-xs sm:text-sm font-semibold transition ' +
+            (active ? 'bg-slate-900 text-white border-slate-900 shadow-sm' : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50');
+        });
+      }
+
+      function renderTable(res) {
+        const tbody = document.getElementById('chain-tbody');
+        tbody.innerHTML = '';
+        const useWcContrib = state.activeMode === 'wc';
+        const contribs = useWcContrib ? res.wcContribs : res.rssContribs;
+
+        state.links.forEach((row, idx) => {
+          const calc = res.links[idx];
+          const tr = document.createElement('tr');
+          tr.className = calc.excluded ? 'bg-slate-100/70 opacity-60' : 'hover:bg-slate-50/70';
+
+          const codeLabel = calc.elastomerTag
+            ? `${calc.code} <span class="inline-block ml-0.5 px-1 rounded bg-indigo-100 text-indigo-800 text-[10px] font-bold">${calc.elastomerTag}</span>`
+            : calc.code;
+
+          tr.innerHTML = `
+            <td class="py-1.5 px-2 text-center font-bold text-slate-700 whitespace-nowrap">${codeLabel}</td>
+            <td class="py-1.5 px-2">
+              <input type="text" data-idx="${idx}" data-field="name" value="${String(row.name).replace(/"/g, '&quot;')}" class="row-input w-full rounded border border-slate-200 px-2 py-1 text-xs bg-white focus:outline-none focus:ring-1 focus:ring-slate-900" />
+            </td>
+            <td class="py-1.5 px-1.5">
+              <select data-idx="${idx}" data-field="bodyType" class="row-input w-full rounded border border-slate-200 px-1.5 py-1 text-xs bg-white">
+                <option value="剛性體" ${row.bodyType === '剛性體' ? 'selected' : ''}>剛性體</option>
+                <option value="彈性體" ${row.bodyType === '彈性體' ? 'selected' : ''}>彈性體</option>
+              </select>
+            </td>
+            <td class="py-1.5 px-1.5 text-center">
+              <select data-idx="${idx}" data-field="sign" class="row-input w-14 rounded border border-slate-200 px-1 py-1 text-xs font-bold text-center bg-white">
+                <option value="1" ${Number(row.sign) >= 0 ? 'selected' : ''}>+</option>
+                <option value="-1" ${Number(row.sign) < 0 ? 'selected' : ''}>-</option>
+              </select>
+            </td>
+            <td class="py-1.5 px-1.5">
+              <input type="number" step="0.01" data-idx="${idx}" data-field="nominal" value="${row.nominal}" class="row-input w-full rounded border border-slate-200 px-1.5 py-1 text-xs text-right font-mono-num bg-white" />
+            </td>
+            <td class="py-1.5 px-1.5">
+              <input type="number" step="0.01" data-idx="${idx}" data-field="tolPlus" value="${row.tolPlus}" class="row-input w-full rounded border border-slate-200 px-1.5 py-1 text-xs text-right font-mono-num bg-white" />
+            </td>
+            <td class="py-1.5 px-1.5">
+              <input type="number" step="0.01" data-idx="${idx}" data-field="tolMinus" value="${row.tolMinus}" class="row-input w-full rounded border border-slate-200 px-1.5 py-1 text-xs text-right font-mono-num bg-white" />
+            </td>
+            <td class="py-1.5 px-1.5">
+              <select data-idx="${idx}" data-field="distType" class="row-input w-full rounded border border-slate-200 px-1 py-1 text-xs bg-white">
+                <option value="normal" ${row.distType === 'normal' ? 'selected' : ''}>常態</option>
+                <option value="uniform" ${row.distType === 'uniform' ? 'selected' : ''}>均勻</option>
+                <option value="triangular" ${row.distType === 'triangular' ? 'selected' : ''}>三角</option>
+              </select>
+            </td>
+            <td class="py-1.5 px-1.5">
+              <input type="number" step="0.01" min="0.1" data-idx="${idx}" data-field="cpk" value="${row.cpk}" ${row.distType !== 'normal' ? 'disabled' : ''} class="row-input w-full rounded border border-slate-200 px-1.5 py-1 text-xs text-right font-mono-num bg-white ${row.distType !== 'normal' ? 'opacity-40' : ''}" />
+            </td>
+            <td class="py-1.5 px-2 text-right font-mono-num text-slate-600">${fmt(calc.sigma, 4)}</td>
+            <td class="py-1.5 px-2 text-right font-mono-num font-semibold text-slate-800">${fmt(contribs[idx], 1)}%</td>
+            <td class="py-1.5 px-1.5 text-center no-print">
+              <button type="button" data-del="${idx}" class="del-row-btn text-slate-400 hover:text-red-600 font-bold px-1.5 py-0.5 rounded" title="刪除此列">✕</button>
+            </td>
+          `;
+          tbody.appendChild(tr);
+        });
+
+        document.getElementById('foot-nom-sum').textContent = fmt(res.totalNom, 3);
+        document.getElementById('foot-mean-sum').textContent = '均值 ' + fmt(res.totalMean, 3);
+        document.getElementById('foot-wc-tol').textContent = 'WC ±' + fmt(res.wc.tol, 3);
+        document.getElementById('foot-rss-sigma').textContent = fmt(res.rss.sigma, 4);
+      }
+
+      function renderElastomerControls(res) {
+        const sel = document.getElementById('select-elastomer-target');
+        const badge = document.getElementById('elastomer-summary-badge');
+        const compBar = document.getElementById('elastomer-compression-bar');
+
+        if (res.elastomers.length === 0) {
+          badge.textContent = '目前無彈性體零件';
+          sel.innerHTML = '<option value="all">無彈性體</option>';
+          compBar.classList.add('hidden');
+          return;
+        }
+
+        const totalT = res.elastomers.reduce((s, e) => s + e.thickness, 0);
+        badge.textContent = `已偵測 ${res.elastomers.length} 個彈性體（總厚 ${fmt(totalT, 2)} mm）`;
+        const prev = state.elastomerTargetKey;
+        sel.innerHTML = `<option value="all">全部彈性體總厚 (${fmt(totalT, 2)} mm)</option>` +
+          res.elastomers.map(e => `<option value="${e.key}">${e.tag}: ${e.code} ${e.name} (${fmt(e.thickness, 2)} mm)</option>`).join('');
+        sel.value = [...sel.options].some(o => o.value === prev) ? prev : 'all';
+        state.elastomerTargetKey = sel.value;
+
+        compBar.classList.toggle('hidden', state.scenario !== 'compression');
+      }
+
+      function renderKPIs(res) {
+        document.getElementById('disp-lsl').textContent = fmt(res.lsl, 3) + ' mm';
+        document.getElementById('disp-usl').textContent = Number.isFinite(res.usl) ? fmt(res.usl, 3) + ' mm' : '無上限 (單邊)';
+        document.getElementById('disp-nom-sum').textContent = fmt(res.totalNom, 3);
+
+        const delta = Math.abs(state.loopTotal - res.totalNom);
+        const loopBadge = document.getElementById('loop-status-badge');
+        if (delta < 1e-4) {
+          loopBadge.textContent = '閉合 Δ = 0.000';
+          loopBadge.className = 'text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800';
+        } else {
+          loopBadge.textContent = `未閉合 Δ = ${fmt(state.loopTotal - res.totalNom, 3)}`;
+          loopBadge.className = 'text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800';
+        }
+
+        // WC card
+        const cardWc = document.getElementById('card-wc');
+        cardWc.className = `rounded-2xl border-2 p-4 shadow-sm transition cursor-pointer ${dppmClass(res.wc.dppm)} ${state.activeMode === 'wc' ? 'ring-2 ring-slate-900 ring-offset-1' : ''}`;
+        document.getElementById('kpi-wc-dppm').textContent = Math.round(res.wc.dppm).toLocaleString();
+        document.getElementById('kpi-wc-yield').textContent = `${fmt(res.wc.yieldPct, 2)}% / Cpk ${fmt(res.wc.cpk, 2)}`;
+        document.getElementById('kpi-wc-range').textContent = `${fmt(res.wc.min, 3)} ~ ${fmt(res.wc.max, 3)}`;
+        document.getElementById('kpi-wc-tol').textContent = fmt(res.wc.tol, 3);
+        document.getElementById('badge-wc').textContent = state.activeMode === 'wc' ? '主檢視' : '點擊切換';
+
+        // RSS card
+        const cardRss = document.getElementById('card-rss');
+        cardRss.className = `rounded-2xl border-2 p-4 shadow-sm transition cursor-pointer ${dppmClass(res.rss.dppm)} ${state.activeMode === 'rss' ? 'ring-2 ring-slate-900 ring-offset-1' : ''}`;
+        document.getElementById('label-rss-k').textContent = `k=${fmt(res.kEff, 2)}`;
+        document.getElementById('kpi-rss-dppm').textContent = res.rss.dppm < 100 ? fmt(res.rss.dppm, 1) : Math.round(res.rss.dppm).toLocaleString();
+        document.getElementById('kpi-rss-yield').textContent = `${fmt(res.rss.yieldPct, 3)}% / Cpk ${fmt(res.rss.cpk, 2)}`;
+        document.getElementById('kpi-rss-range').textContent = `${fmt(res.rss.min, 3)} ~ ${fmt(res.rss.max, 3)}`;
+        document.getElementById('kpi-rss-sigma').textContent = fmt(res.rss.sigma, 4);
+        document.getElementById('badge-rss').textContent = state.activeMode === 'rss' ? '主檢視' : '點擊切換';
+
+        // MC card
+        const cardMc = document.getElementById('card-mc');
+        cardMc.className = `rounded-2xl border-2 p-4 shadow-sm transition cursor-pointer ${dppmClass(res.mc.dppm)} ${state.activeMode === 'mc' ? 'ring-2 ring-slate-900 ring-offset-1' : ''}`;
+        document.getElementById('label-mc-n').textContent = res.nSamples.toLocaleString();
+        document.getElementById('kpi-mc-dppm').textContent = res.mc.dppm < 100 ? fmt(res.mc.dppm, 1) : Math.round(res.mc.dppm).toLocaleString();
+        document.getElementById('kpi-mc-yield').textContent = `${fmt(res.mc.yieldPct, 3)}% / Cpk ${fmt(res.mc.cpk, 2)}`;
+        document.getElementById('kpi-mc-range').textContent = `${fmt(res.mc.min, 3)} ~ ${fmt(res.mc.max, 3)}`;
+        document.getElementById('kpi-mc-mean').textContent = fmt(res.mc.mean, 4);
+        document.getElementById('badge-mc').textContent = state.activeMode === 'mc' ? '主檢視' : '點擊切換';
+      }
+
+      function renderCharts(res) {
+        if (typeof Chart === 'undefined') return;
+
+        // 1. Distribution Chart
+        const bins = 40;
+        const lo = Math.min(res.wc.min, res.mc.obsMin, res.lsl) - 0.05;
+        const hi = Math.max(res.wc.max, res.mc.obsMax, Number.isFinite(res.usl) ? res.usl : res.wc.max) + 0.05;
+        const span = Math.max(1e-6, hi - lo);
+        const step = span / bins;
+        const counts = new Array(bins).fill(0);
+        for (let i = 0; i < res.mc.gaps.length; i++) {
+          const idx = Math.min(bins - 1, Math.max(0, Math.floor((res.mc.gaps[i] - lo) / step)));
+          counts[idx]++;
+        }
+        const labels = [];
+        const histDensity = [];
+        const rssCurve = [];
+        const barColors = [];
+        for (let b = 0; b < bins; b++) {
+          const center = lo + (b + 0.5) * step;
+          labels.push(center.toFixed(3));
+          histDensity.push(counts[b] / (res.nSamples * step));
+          rssCurve.push(res.rss.sigma > 0 ? normalPdf(center, res.totalMean, res.rss.sigma) : 0);
+          const oos = center < res.lsl || (Number.isFinite(res.usl) && center > res.usl);
+          barColors.push(oos ? 'rgba(239, 68, 68, 0.7)' : 'rgba(15, 23, 42, 0.72)');
+        }
+
+        document.getElementById('chart-spec-legend').textContent =
+          `LSL: ${fmt(res.lsl, 3)} | USL: ${Number.isFinite(res.usl) ? fmt(res.usl, 3) : '∞'} (紅柱為超規)`;
+
+        const distCtx = document.getElementById('dist-chart').getContext('2d');
+        if (distChart) distChart.destroy();
+        distChart = new Chart(distCtx, {
+          type: 'bar',
+          data: {
+            labels,
+            datasets: [
+              { label: '蒙地卡羅分佈密度', data: histDensity, backgroundColor: barColors, borderRadius: 2, barPercentage: 1.0, categoryPercentage: 0.96 },
+              { label: 'RSS 理論常態曲線', data: rssCurve, type: 'line', borderColor: '#2563eb', borderWidth: 2, pointRadius: 0, tension: 0.3 }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: { mode: 'index', intersect: false },
+            plugins: { legend: { position: 'top', labels: { boxWidth: 12, font: { size: 11 } } } },
+            scales: {
+              x: { ticks: { maxTicksLimit: 9, font: { size: 10 } }, title: { display: true, text: '間隙尺寸 (mm)', font: { size: 11 } } },
+              y: { ticks: { font: { size: 10 } }, title: { display: true, text: '機率密度', font: { size: 11 } } }
+            }
+          }
+        });
+
+        // 2. Contribution Chart
+        const useWc = state.activeMode === 'wc';
+        document.getElementById('contrib-mode-label').textContent = useWc ? '依極值線性公差 %' : '依變異數 RSS %';
+        const items = res.links.map((l, idx) => ({
+          label: `${l.code}: ${l.name.slice(0, 12)}`,
+          val: useWc ? res.wcContribs[idx] : res.rssContribs[idx]
+        })).sort((a, b) => b.val - a.val);
+
+        const contribCtx = document.getElementById('contrib-chart').getContext('2d');
+        if (contribChart) contribChart.destroy();
+        contribChart = new Chart(contribCtx, {
+          type: 'bar',
+          data: {
+            labels: items.map(i => i.label),
+            datasets: [{
+              label: '公差貢獻度 (%)',
+              data: items.map(i => Number(i.val.toFixed(1))),
+              backgroundColor: items.map((_, i) => i === 0 ? '#0f172a' : (i === 1 ? '#334155' : '#94a3b8')),
+              borderRadius: 4
+            }]
+          },
+          options: {
+            indexAxis: 'y',
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+              x: { beginAtZero: true, max: 100, ticks: { font: { size: 10 }, callback: v => v + '%' } },
+              y: { ticks: { font: { size: 10 } } }
+            }
+          }
+        });
+      }
+
+      function recalcAndRender() {
+        const res = computeToleranceAnalysis(state);
+        state.lastResult = res;
+        renderModeButtons();
+        renderTable(res);
+        renderElastomerControls(res);
+        renderKPIs(res);
+        renderCharts(res);
+        try {
+          localStorage.setItem('ta_jacky_web_state_v1', JSON.stringify({
+            targetGap: state.targetGap, targetPlus: state.targetPlus, targetMinus: state.targetMinus,
+            oneSided: state.oneSided, kFactor: state.kFactor, mcSamples: state.mcSamples,
+            scenario: state.scenario, loopTotal: state.loopTotal, links: state.links
+          }));
+        } catch (_) {}
+      }
+
+      // Version History (由新至舊維護，每次改版新增一筆紀錄)
+      const VERSION_HISTORY = [
+        {
+          version: 'V1.0',
+          date: '2026-12-23',
+          notes: '初版發布：整合 WORST CASE、RSS（含 Bender 係數 k）與蒙地卡羅法三法同步計算、剛性體／彈性體（情境一／二A／二B）分析、迴圈閉合檢核、互動式分佈與貢獻度圖表、JSON/CSV 匯出入功能，並精簡為單頁式計算機介面。'
+        }
+      ];
+
+      function renderVersionHistory() {
+        const latest = VERSION_HISTORY[0];
+        if (!latest) return;
+        const headerBadge = document.getElementById('header-version-badge');
+        const footerBadge = document.getElementById('footer-version-badge');
+        const lastUpdated = document.getElementById('footer-last-updated');
+        const tbody = document.getElementById('version-history-tbody');
+        if (headerBadge) headerBadge.textContent = latest.version;
+        if (footerBadge) footerBadge.textContent = latest.version;
+        if (lastUpdated) lastUpdated.textContent = '最後更新：' + latest.date;
+        if (tbody) {
+          tbody.innerHTML = VERSION_HISTORY.map(item => `
+            <tr>
+              <td class="py-1.5 pr-3 font-mono-num font-bold text-slate-900 whitespace-nowrap">${item.version}</td>
+              <td class="py-1.5 pr-3 font-mono-num text-slate-600 whitespace-nowrap">${item.date}</td>
+              <td class="py-1.5 text-slate-700 leading-relaxed">${item.notes}</td>
+            </tr>
+          `).join('');
+        }
+      }
+
+      // Event Bindings
+      document.querySelectorAll('.preset-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const p = PRESETS[btn.dataset.preset];
+          if (!p) return;
+          state.targetGap = p.targetGap;
+          state.targetPlus = p.targetPlus;
+          state.targetMinus = p.targetMinus;
+          state.oneSided = p.oneSided;
+          state.kFactor = p.kFactor;
+          state.mcSamples = p.mcSamples;
+          state.scenario = p.scenario;
+          state.loopTotal = p.loopTotal;
+          state.links = JSON.parse(JSON.stringify(p.links));
+          syncInputsFromState();
+          recalcAndRender();
+          showToast('已載入範本：' + p.name);
+        });
+      });
+
+      document.querySelectorAll('.mode-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.activeMode = btn.dataset.mode;
+          recalcAndRender();
+        });
+      });
+
+      ['wc', 'rss', 'mc'].forEach(m => {
+        document.getElementById('card-' + m).addEventListener('click', () => {
+          state.activeMode = m;
+          recalcAndRender();
+        });
+      });
+
+      document.getElementById('input-k-preset').addEventListener('change', e => {
+        if (e.target.value !== 'custom') {
+          state.kFactor = Number(e.target.value);
+          document.getElementById('input-k-value').value = state.kFactor;
+          recalcAndRender();
+        }
+      });
+
+      document.getElementById('input-k-value').addEventListener('input', e => {
+        const v = Number(e.target.value);
+        if (Number.isFinite(v) && v >= 0.5 && v <= 3.0) {
+          state.kFactor = v;
+          document.getElementById('input-k-preset').value = (v === 1.0) ? '1.0' : (v === 1.5 ? '1.5' : 'custom');
+          recalcAndRender();
+        }
+      });
+
+      document.getElementById('input-mc-samples').addEventListener('change', e => {
+        state.mcSamples = Math.min(1000000, Math.max(100, Math.round(Number(e.target.value) || 50000)));
+        e.target.value = state.mcSamples;
+        recalcAndRender();
+      });
+
+      document.getElementById('btn-rerun-mc').addEventListener('click', () => {
+        recalcAndRender();
+        showToast('已完成新一輪蒙地卡羅抽樣');
+      });
+
+      ['input-target-gap', 'input-target-plus', 'input-target-minus'].forEach(id => {
+        document.getElementById(id).addEventListener('input', () => {
+          state.targetGap = Number(document.getElementById('input-target-gap').value) || 0;
+          state.targetPlus = Math.max(0, Number(document.getElementById('input-target-plus').value) || 0);
+          state.targetMinus = Math.max(0, Number(document.getElementById('input-target-minus').value) || 0);
+          recalcAndRender();
+        });
+      });
+
+      document.getElementById('input-one-sided').addEventListener('change', e => {
+        state.oneSided = e.target.checked;
+        syncInputsFromState();
+        recalcAndRender();
+      });
+
+      document.getElementById('input-loop-total').addEventListener('input', e => {
+        state.loopTotal = Number(e.target.value) || 0;
+        recalcAndRender();
+      });
+
+      document.getElementById('btn-sync-loop').addEventListener('click', () => {
+        if (state.lastResult) {
+          state.loopTotal = Number(state.lastResult.totalNom.toFixed(4));
+          document.getElementById('input-loop-total').value = state.loopTotal;
+          recalcAndRender();
+          showToast('迴圈總長已同步至設計值總和');
+        }
+      });
+
+      document.getElementById('select-elastomer-scenario').addEventListener('change', e => {
+        state.scenario = e.target.value;
+        recalcAndRender();
+      });
+
+      document.getElementById('select-elastomer-target').addEventListener('change', e => {
+        state.elastomerTargetKey = e.target.value;
+      });
+
+      document.getElementById('btn-apply-compression').addEventListener('click', () => {
+        const res = state.lastResult;
+        if (!res || res.elastomers.length === 0) return;
+        let t0 = 0;
+        if (state.elastomerTargetKey === 'all') {
+          t0 = res.elastomers.reduce((s, e) => s + e.thickness, 0);
+        } else {
+          const found = res.elastomers.find(e => e.key === state.elastomerTargetKey);
+          t0 = found ? found.thickness : 0;
+        }
+        const cMin = Number(document.getElementById('input-comp-min').value) || 0;
+        const cNom = Number(document.getElementById('input-comp-nom').value) || 0;
+        const cMax = Number(document.getElementById('input-comp-max').value) || 0;
+        const targetH = t0 * (1 - cNom / 100);
+        const uslH = t0 * (1 - cMin / 100);
+        const lslH = t0 * (1 - cMax / 100);
+        state.targetGap = Number(targetH.toFixed(3));
+        state.targetPlus = Number(Math.max(0, uslH - targetH).toFixed(3));
+        state.targetMinus = Number(Math.max(0, targetH - lslH).toFixed(3));
+        state.oneSided = false;
+        syncInputsFromState();
+        recalcAndRender();
+        showToast(`已依原厚 ${fmt(t0, 2)} mm 與壓縮率代入 TARGET`);
+      });
+
+      // Table delegated inputs & delete
+      document.getElementById('chain-tbody').addEventListener('change', e => {
+        const t = e.target;
+        if (!t.classList.contains('row-input')) return;
+        const idx = Number(t.dataset.idx);
+        const field = t.dataset.field;
+        if (!state.links[idx]) return;
+        if (['nominal', 'tolPlus', 'tolMinus', 'cpk', 'sign'].includes(field)) {
+          state.links[idx][field] = Number(t.value) || 0;
+        } else {
+          state.links[idx][field] = t.value;
+        }
+        recalcAndRender();
+      });
+
+      document.getElementById('chain-tbody').addEventListener('click', e => {
+        const btn = e.target.closest('.del-row-btn');
+        if (!btn) return;
+        const idx = Number(btn.dataset.del);
+        if (state.links.length <= 1) {
+          showToast('至少須保留 1 個尺寸環');
+          return;
+        }
+        state.links.splice(idx, 1);
+        recalcAndRender();
+      });
+
+      document.getElementById('btn-add-row').addEventListener('click', () => {
+        if (state.links.length >= MAX_ROWS) {
+          showToast('已達最大上限 15 個尺寸環 (A~O)');
+          return;
+        }
+        const nextCode = LETTERS[state.links.length];
+        state.links.push({ name: '零件尺寸 ' + nextCode, bodyType: '剛性體', sign: 1, nominal: 10.0, tolPlus: 0.05, tolMinus: -0.05, distType: 'normal', cpk: 1.33 });
+        recalcAndRender();
+      });
+
+      document.getElementById('btn-clear-rows').addEventListener('click', () => {
+        state.links = [
+          { name: '基準尺寸 A', bodyType: '剛性體', sign: 1, nominal: 10.0, tolPlus: 0.05, tolMinus: -0.05, distType: 'normal', cpk: 1.33 },
+          { name: '配合尺寸 B', bodyType: '剛性體', sign: -1, nominal: 9.5, tolPlus: 0.05, tolMinus: -0.05, distType: 'normal', cpk: 1.33 }
+        ];
+        state.targetGap = 0.50; state.targetPlus = 0.20; state.targetMinus = 0.20; state.oneSided = false; state.loopTotal = 0.50;
+        syncInputsFromState();
+        recalcAndRender();
+        showToast('已清空並重置為預設兩環');
+      });
+
+      // Export / Import / Print
+      document.getElementById('btn-save-json').addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify({
+          targetGap: state.targetGap, targetPlus: state.targetPlus, targetMinus: state.targetMinus,
+          oneSided: state.oneSided, kFactor: state.kFactor, mcSamples: state.mcSamples,
+          scenario: state.scenario, loopTotal: state.loopTotal, links: state.links
+        }, null, 2)], { type: 'application/json' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'tolerance_stackup_project.json';
+        a.click();
+        URL.revokeObjectURL(a.href);
+        showToast('已匯出 JSON 專案檔');
+      });
+
+      document.getElementById('input-load-json').addEventListener('change', e => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = ev => {
+          try {
+            const data = JSON.parse(ev.target.result);
+            if (!Array.isArray(data.links) || data.links.length === 0) throw new Error('invalid');
+            state.targetGap = Number(data.targetGap) || 0;
+            state.targetPlus = Number(data.targetPlus) || 0;
+            state.targetMinus = Number(data.targetMinus) || 0;
+            state.oneSided = Boolean(data.oneSided);
+            state.kFactor = Number(data.kFactor) || 1.0;
+            state.mcSamples = Number(data.mcSamples) || 50000;
+            state.scenario = data.scenario || 'compression';
+            state.loopTotal = Number(data.loopTotal) || 0;
+            state.links = data.links.slice(0, MAX_ROWS);
+            syncInputsFromState();
+            recalcAndRender();
+            showToast('已成功匯入專案檔');
+          } catch (_) {
+            showToast('JSON 格式不正確，請確認檔案內容');
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+      });
+
+      document.getElementById('btn-export-csv').addEventListener('click', () => {
+        const res = state.lastResult;
+        if (!res) return;
+        const rows = [
+          ['Code', 'Name', 'BodyType', 'Sign', 'Design', '+Tol', '-Tol', 'Dist', 'Cpk', 'Sigma', 'RSS_Contrib_%'],
+          ...res.links.map((l, i) => [l.code, `"${l.name.replace(/"/g, '""')}"`, l.bodyType, l.sign, l.nominal, l.upper, l.lower, l.distType, l.cpk, l.sigma.toFixed(5), res.rssContribs[i].toFixed(2)])
+        ];
+        const csv = '\uFEFF' + rows.map(r => r.join(',')).join('\n');
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'tolerance_stackup_export.csv';
+        a.click();
+        URL.revokeObjectURL(a.href);
+        showToast('已匯出 CSV 報表');
+      });
+
+      document.getElementById('btn-print').addEventListener('click', () => window.print());
+
+
+
+      // Modals
+      function openModal(id) {
+        const el = document.getElementById(id);
+        el.classList.remove('hidden');
+        el.classList.add('flex');
+      }
+      function closeModal(id) {
+        const el = document.getElementById(id);
+        el.classList.add('hidden');
+        el.classList.remove('flex');
+      }
+      document.getElementById('btn-mode-help').addEventListener('click', () => openModal('modal-mode-help'));
+      document.getElementById('btn-elastomer-help').addEventListener('click', () => openModal('modal-elastomer-help'));
+      document.querySelectorAll('[data-close-modal]').forEach(btn => {
+        btn.addEventListener('click', () => closeModal(btn.dataset.closeModal));
+      });
+      ['modal-mode-help', 'modal-elastomer-help'].forEach(id => {
+        document.getElementById(id).addEventListener('click', e => {
+          if (e.target.id === id) closeModal(id);
+        });
+      });
+
+      // Init (Restore saved state if available)
+      try {
+        const saved = localStorage.getItem('ta_jacky_web_state_v1');
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed.links) && parsed.links.length > 0) {
+            Object.assign(state, parsed);
+          }
+        }
+      } catch (_) {}
+
+      syncInputsFromState();
+      renderVersionHistory();
+      recalcAndRender();
+    })();
+  </script>
+</body>
+</html>
