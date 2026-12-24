@@ -86,15 +86,14 @@
     <section id="view-calculator" class="view-section space-y-5">
       <!-- File & Report Utility Toolbar -->
       <div class="bg-white rounded-2xl border border-slate-200 px-4 py-3 shadow-sm flex flex-wrap items-center justify-between gap-3 no-print">
-        <span class="text-xs font-semibold text-slate-600">專案檔案與報表工具</span>
+        <span class="text-xs font-semibold text-slate-600">專案檔案與報表工具 (Project &amp; Report)</span>
         <div class="flex flex-wrap items-center gap-1.5">
-          <button type="button" id="btn-save-json" class="px-2.5 py-1.5 rounded-lg text-xs font-medium border border-slate-300 hover:bg-slate-50 text-slate-700 transition">匯出 JSON</button>
+          <button type="button" id="btn-save-json" class="px-2.5 py-1.5 rounded-lg text-xs font-medium border border-slate-300 hover:bg-slate-50 text-slate-700 transition">匯出 JSON (Export)</button>
           <label class="px-2.5 py-1.5 rounded-lg text-xs font-medium border border-slate-300 hover:bg-slate-50 text-slate-700 transition cursor-pointer">
-            匯入 JSON
+            匯入 JSON (Import)
             <input type="file" id="input-load-json" accept=".json" class="hidden" />
           </label>
-          <button type="button" id="btn-export-csv" class="px-2.5 py-1.5 rounded-lg text-xs font-medium border border-slate-300 hover:bg-slate-50 text-slate-700 transition">匯出 CSV</button>
-          <button type="button" id="btn-print" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-900 hover:bg-slate-800 text-white transition">列印 / PDF</button>
+          <button type="button" id="btn-print" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-900 hover:bg-slate-800 text-white transition">列印 / PDF (Print)</button>
         </div>
       </div>
 
@@ -104,35 +103,35 @@
         <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-4">
           <div class="flex items-center justify-between gap-2">
             <div class="flex items-center gap-2">
-              <h2 class="text-sm font-bold text-slate-900">1. 分析模式與統計參數</h2>
+              <h2 class="text-sm font-bold text-slate-900">1. 分析模式與統計參數 (Analysis Mode &amp; Parameters)</h2>
               <button type="button" id="btn-mode-help" class="w-5 h-5 rounded-full border border-slate-400 text-slate-600 hover:bg-slate-900 hover:text-white hover:border-slate-900 text-xs font-bold flex items-center justify-center transition" title="查看模式說明">?</button>
             </div>
-            <span class="text-[11px] font-medium text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">三法同步即時計算</span>
+            <span class="text-[11px] font-medium text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">三法同步即時計算 (Live Sync)</span>
           </div>
 
           <div class="grid grid-cols-3 gap-2">
-            <button type="button" data-mode="wc" class="mode-btn px-3 py-2 rounded-xl border text-xs sm:text-sm font-semibold transition">WORST CASE</button>
+            <button type="button" data-mode="wc" class="mode-btn px-3 py-2 rounded-xl border text-xs sm:text-sm font-semibold transition">WORST CASE 極值法</button>
             <button type="button" data-mode="rss" class="mode-btn px-3 py-2 rounded-xl border text-xs sm:text-sm font-semibold transition">RSS 均方根</button>
-            <button type="button" data-mode="mc" class="mode-btn px-3 py-2 rounded-xl border text-xs sm:text-sm font-semibold transition">蒙地卡羅法</button>
+            <button type="button" data-mode="mc" class="mode-btn px-3 py-2 rounded-xl border text-xs sm:text-sm font-semibold transition">蒙地卡羅 Monte Carlo</button>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
             <div>
-              <label for="input-k-preset" class="block text-xs font-medium text-slate-600 mb-1">統計偏移 / Bender 係數 (k)</label>
+              <label for="input-k-preset" class="block text-xs font-medium text-slate-600 mb-1">統計偏移 / Bender 係數 (Shift Factor k)</label>
               <div class="flex gap-2">
                 <select id="input-k-preset" class="w-1/2 rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-slate-900">
-                  <option value="1.0">1.0 (標準 RSS)</option>
+                  <option value="1.0">1.0 (標準 Standard)</option>
                   <option value="1.5">1.5 (Bender 保守)</option>
-                  <option value="custom">自訂數值</option>
+                  <option value="custom">自訂 (Custom)</option>
                 </select>
                 <input type="number" id="input-k-value" step="0.05" min="0.5" max="3.0" value="1.0" class="w-1/2 rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-mono-num focus:outline-none focus:ring-2 focus:ring-slate-900" />
               </div>
             </div>
             <div>
-              <label for="input-mc-samples" class="block text-xs font-medium text-slate-600 mb-1">蒙地卡羅抽樣次數 N (100 ~ 1,000,000)</label>
+              <label for="input-mc-samples" class="block text-xs font-medium text-slate-600 mb-1">蒙地卡羅抽樣次數 (Monte Carlo N: 100~1,000,000)</label>
               <div class="flex gap-2">
                 <input type="number" id="input-mc-samples" step="10000" min="100" max="1000000" value="50000" class="flex-1 rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-mono-num focus:outline-none focus:ring-2 focus:ring-slate-900" />
-                <button type="button" id="btn-rerun-mc" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-medium transition whitespace-nowrap">重新抽樣</button>
+                <button type="button" id="btn-rerun-mc" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-medium transition whitespace-nowrap">重新抽樣 (Resample)</button>
               </div>
             </div>
           </div>
@@ -141,33 +140,33 @@
           <div class="pt-2 border-t border-slate-100 space-y-2">
             <div class="flex items-center justify-between gap-2">
               <div class="flex items-center gap-2">
-                <span class="text-xs font-bold text-slate-800">彈性體分析情境</span>
+                <span class="text-xs font-bold text-slate-800">彈性體分析情境 (Elastomer Scenario)</span>
                 <button type="button" id="btn-elastomer-help" class="w-5 h-5 rounded-full border border-indigo-400 text-indigo-700 hover:bg-indigo-600 hover:text-white hover:border-indigo-600 text-xs font-bold flex items-center justify-center transition" title="查看情境一、二A、二B 說明">?</button>
               </div>
               <span id="elastomer-summary-badge" class="text-[11px] text-slate-500">目前無彈性體零件</span>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
               <select id="select-elastomer-scenario" class="sm:col-span-2 rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-indigo-600">
-                <option value="compression">情境一：彈性體壓縮率檢核（泡棉 / 矽膠墊片）</option>
-                <option value="hard_stop">情境二 A：剛性止檔間隙（自動排除彈性體）</option>
-                <option value="floating">情境二 B：浮動支撐（彈性體納入公差鍊）</option>
+                <option value="compression">情境一：彈性體壓縮率檢核 (Compression Check)</option>
+                <option value="hard_stop">情境二 A：剛性止檔間隙 (Hard Stop - Exclude)</option>
+                <option value="floating">情境二 B：浮動支撐 (Floating Support)</option>
               </select>
               <select id="select-elastomer-target" class="rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-indigo-600">
                 <option value="all">全部彈性體總厚</option>
               </select>
             </div>
             <div id="elastomer-compression-bar" class="hidden bg-indigo-50/70 border border-indigo-200 rounded-xl p-2.5 flex flex-wrap items-center gap-2 text-xs">
-              <span class="font-semibold text-indigo-900">壓縮率代入 TARGET：</span>
-              <label class="flex items-center gap-1 text-indigo-800">最小%
+              <span class="font-semibold text-indigo-900">壓縮率代入 TARGET (Compression %):</span>
+              <label class="flex items-center gap-1 text-indigo-800">最小 Min%
                 <input type="number" id="input-comp-min" value="20" min="0" max="90" step="1" class="w-14 rounded border border-indigo-300 px-1.5 py-0.5 bg-white font-mono-num" />
               </label>
-              <label class="flex items-center gap-1 text-indigo-800">目標%
+              <label class="flex items-center gap-1 text-indigo-800">目標 Nom%
                 <input type="number" id="input-comp-nom" value="30" min="0" max="90" step="1" class="w-14 rounded border border-indigo-300 px-1.5 py-0.5 bg-white font-mono-num" />
               </label>
-              <label class="flex items-center gap-1 text-indigo-800">最大%
+              <label class="flex items-center gap-1 text-indigo-800">最大 Max%
                 <input type="number" id="input-comp-max" value="50" min="0" max="95" step="1" class="w-14 rounded border border-indigo-300 px-1.5 py-0.5 bg-white font-mono-num" />
               </label>
-              <button type="button" id="btn-apply-compression" class="ml-auto px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-medium transition">代入 TARGET</button>
+              <button type="button" id="btn-apply-compression" class="ml-auto px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-medium transition">代入 TARGET (Apply)</button>
             </div>
           </div>
         </div>
@@ -176,35 +175,35 @@
         <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-col justify-between space-y-3">
           <div class="space-y-3">
             <div class="flex items-center justify-between">
-              <h2 class="text-sm font-bold text-slate-900">2. 目標規格 TARGET (GAP, mm)</h2>
+              <h2 class="text-sm font-bold text-slate-900">2. 目標規格 (TARGET GAP, mm)</h2>
               <label class="flex items-center gap-1.5 text-xs font-medium text-slate-700 cursor-pointer">
                 <input type="checkbox" id="input-one-sided" class="rounded border-slate-300 text-slate-900 focus:ring-slate-900" />
-                僅檢核下限 (LSL)
+                僅檢核下限 (LSL Only)
               </label>
             </div>
 
             <div class="grid grid-cols-3 gap-2.5">
               <div>
-                <label for="input-target-gap" class="block text-xs font-medium text-slate-600 mb-1">目標值</label>
+                <label for="input-target-gap" class="block text-xs font-medium text-slate-600 mb-1">目標值 (Target)</label>
                 <input type="number" id="input-target-gap" step="0.01" value="0.55" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-sm font-mono-num focus:outline-none focus:ring-2 focus:ring-slate-900" />
               </div>
               <div>
-                <label for="input-target-plus" class="block text-xs font-medium text-slate-600 mb-1">+Tol (上公差)</label>
+                <label for="input-target-plus" class="block text-xs font-medium text-slate-600 mb-1">+Tol (上公差 Upper)</label>
                 <input type="number" id="input-target-plus" step="0.01" min="0" value="0.45" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-sm font-mono-num focus:outline-none focus:ring-2 focus:ring-slate-900" />
               </div>
               <div>
-                <label for="input-target-minus" class="block text-xs font-medium text-slate-600 mb-1">-Tol (下公差)</label>
+                <label for="input-target-minus" class="block text-xs font-medium text-slate-600 mb-1">-Tol (下公差 Lower)</label>
                 <input type="number" id="input-target-minus" step="0.01" min="0" value="0.45" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-sm font-mono-num focus:outline-none focus:ring-2 focus:ring-slate-900" />
               </div>
             </div>
 
             <div class="grid grid-cols-2 gap-2.5 bg-slate-50 rounded-xl p-3 border border-slate-200/80">
               <div>
-                <div class="text-[11px] text-slate-500">規格下限 LSL</div>
+                <div class="text-[11px] text-slate-500">規格下限 (LSL)</div>
                 <div id="disp-lsl" class="text-base font-bold font-mono-num text-slate-900">0.100 mm</div>
               </div>
               <div>
-                <div class="text-[11px] text-slate-500">規格上限 USL</div>
+                <div class="text-[11px] text-slate-500">規格上限 (USL)</div>
                 <div id="disp-usl" class="text-base font-bold font-mono-num text-slate-900">1.000 mm</div>
               </div>
             </div>
@@ -213,13 +212,13 @@
           <!-- Loop Closure Check -->
           <div class="bg-slate-50 rounded-xl p-3 border border-slate-200/80 space-y-1.5">
             <div class="flex items-center justify-between gap-2">
-              <label for="input-loop-total" class="text-xs font-semibold text-slate-700">迴圈值 (總長檢核, mm)</label>
+              <label for="input-loop-total" class="text-xs font-semibold text-slate-700">迴圈值 / 總長檢核 (Loop Closure, mm)</label>
               <span id="loop-status-badge" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">閉合 Δ = 0.000</span>
             </div>
             <div class="flex items-center gap-2">
               <input type="number" id="input-loop-total" step="0.01" value="0.50" class="w-28 rounded-lg border border-slate-300 px-2 py-1 text-xs font-mono-num bg-white focus:outline-none focus:ring-2 focus:ring-slate-900" />
-              <button type="button" id="btn-sync-loop" class="px-2 py-1 rounded-lg text-[11px] font-medium bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 transition">同步設計總和</button>
-              <span class="text-[11px] text-slate-500 ml-auto font-mono-num">Σ設計值: <strong id="disp-nom-sum" class="text-slate-800">0.500</strong></span>
+              <button type="button" id="btn-sync-loop" class="px-2 py-1 rounded-lg text-[11px] font-medium bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 transition">同步設計總和 (Sync ΣDesign)</button>
+              <span class="text-[11px] text-slate-500 ml-auto font-mono-num">Σ設計值 (ΣDesign): <strong id="disp-nom-sum" class="text-slate-800">0.500</strong></span>
             </div>
           </div>
         </div>
@@ -235,16 +234,16 @@
           </div>
           <div class="flex items-baseline justify-between gap-2">
             <div>
-              <div class="text-[11px] opacity-75">預估不良率 (DPPM)</div>
+              <div class="text-[11px] opacity-75">預估不良率 (Est. DPPM)</div>
               <div id="kpi-wc-dppm" class="text-2xl font-extrabold font-mono-num">0</div>
             </div>
             <div class="text-right">
-              <div class="text-[11px] opacity-75">良率 / Cpk</div>
+              <div class="text-[11px] opacity-75">良率 Yield / Cpk</div>
               <div id="kpi-wc-yield" class="text-sm font-bold font-mono-num">100.00%</div>
             </div>
           </div>
           <div class="mt-2.5 pt-2 border-t border-current/15 flex justify-between text-xs font-mono-num">
-            <span>區間: <strong id="kpi-wc-range">0.000 ~ 0.000</strong></span>
+            <span>區間 Range: <strong id="kpi-wc-range">0.000 ~ 0.000</strong></span>
             <span>±Tol: <strong id="kpi-wc-tol">0.000</strong></span>
           </div>
         </div>
@@ -257,11 +256,11 @@
           </div>
           <div class="flex items-baseline justify-between gap-2">
             <div>
-              <div class="text-[11px] opacity-75">預估不良率 (DPPM)</div>
+              <div class="text-[11px] opacity-75">預估不良率 (Est. DPPM)</div>
               <div id="kpi-rss-dppm" class="text-2xl font-extrabold font-mono-num">0</div>
             </div>
             <div class="text-right">
-              <div class="text-[11px] opacity-75">良率 / Cpk</div>
+              <div class="text-[11px] opacity-75">良率 Yield / Cpk</div>
               <div id="kpi-rss-yield" class="text-sm font-bold font-mono-num">100.00%</div>
             </div>
           </div>
@@ -274,22 +273,22 @@
         <!-- Monte Carlo Card -->
         <div id="card-mc" class="rounded-2xl border-2 p-4 shadow-sm transition cursor-pointer">
           <div class="flex items-center justify-between mb-2">
-            <span class="text-xs font-bold uppercase tracking-wide">蒙地卡羅法 (N=<span id="label-mc-n">50,000</span>)</span>
+            <span class="text-xs font-bold uppercase tracking-wide">蒙地卡羅法 Monte Carlo (N=<span id="label-mc-n">50,000</span>)</span>
             <span id="badge-mc" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-white/70">模擬</span>
           </div>
           <div class="flex items-baseline justify-between gap-2">
             <div>
-              <div class="text-[11px] opacity-75">實測不良率 (DPPM)</div>
+              <div class="text-[11px] opacity-75">實測不良率 (Sim. DPPM)</div>
               <div id="kpi-mc-dppm" class="text-2xl font-extrabold font-mono-num">0</div>
             </div>
             <div class="text-right">
-              <div class="text-[11px] opacity-75">良率 / Cpk</div>
+              <div class="text-[11px] opacity-75">良率 Yield / Cpk</div>
               <div id="kpi-mc-yield" class="text-sm font-bold font-mono-num">100.00%</div>
             </div>
           </div>
           <div class="mt-2.5 pt-2 border-t border-current/15 flex justify-between text-xs font-mono-num">
             <span>±3σ: <strong id="kpi-mc-range">0.000 ~ 0.000</strong></span>
-            <span>均值: <strong id="kpi-mc-mean">0.0000</strong></span>
+            <span>均值 Mean: <strong id="kpi-mc-mean">0.0000</strong></span>
           </div>
         </div>
       </div>
@@ -303,8 +302,8 @@
           </div>
           <div class="flex items-center gap-2 no-print">
             <input type="file" id="snapcut-file-input" accept="image/*" class="hidden" />
-            <button type="button" id="btn-upload-snapcut" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 text-xs font-medium transition">上傳截圖</button>
-            <button type="button" id="btn-clear-snapcut" class="hidden px-2.5 py-1.5 rounded-lg bg-white hover:bg-red-50 text-red-600 border border-red-200 text-xs font-medium transition">清除截圖</button>
+            <button type="button" id="btn-upload-snapcut" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 text-xs font-medium transition">上傳截圖 (Upload)</button>
+            <button type="button" id="btn-clear-snapcut" class="hidden px-2.5 py-1.5 rounded-lg bg-white hover:bg-red-50 text-red-600 border border-red-200 text-xs font-medium transition">清除截圖 (Clear)</button>
           </div>
         </div>
 
@@ -326,12 +325,12 @@
       <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
         <div class="px-4 py-3 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 class="text-sm font-bold text-slate-900">3. 公差鍊輸入表 (A ~ O，最多 15 環，單位 mm)</h2>
+            <h2 class="text-sm font-bold text-slate-900">3. 公差鍊輸入表 (Tolerance Chain, A ~ O, mm)</h2>
             <p class="text-[11px] text-slate-500">支援正負方向、不對稱公差、常態 / 均勻 / 三角分佈與剛性體 / 彈性體切換</p>
           </div>
           <div class="flex items-center gap-2 no-print">
-            <button type="button" id="btn-add-row" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-medium transition">+ 新增尺寸環</button>
-            <button type="button" id="btn-clear-rows" class="px-2.5 py-1.5 rounded-lg border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs font-medium transition">清空重置</button>
+            <button type="button" id="btn-add-row" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-medium transition">+ 新增尺寸環 (+ Add Link)</button>
+            <button type="button" id="btn-clear-rows" class="px-2.5 py-1.5 rounded-lg border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs font-medium transition">清空重置 (Reset)</button>
           </div>
         </div>
 
@@ -339,24 +338,24 @@
           <table class="w-full text-xs text-left border-collapse">
             <thead>
               <tr class="bg-slate-50 border-b border-slate-200 text-slate-600 whitespace-nowrap">
-                <th class="py-2.5 px-2.5 font-semibold text-center w-14">編號</th>
-                <th class="py-2.5 px-2.5 font-semibold min-w-[130px]">零件尺寸說明</th>
-                <th class="py-2.5 px-2 font-semibold w-24">性質</th>
-                <th class="py-2.5 px-2 font-semibold text-center w-16">方向</th>
-                <th class="py-2.5 px-2 font-semibold text-right w-24">設計值</th>
+                <th class="py-2.5 px-2.5 font-semibold text-center w-16">編號 (ID)</th>
+                <th class="py-2.5 px-2.5 font-semibold min-w-[140px]">零件尺寸說明 (Part)</th>
+                <th class="py-2.5 px-2 font-semibold w-28">性質 (Type)</th>
+                <th class="py-2.5 px-2 font-semibold text-center w-16">方向 (Dir)</th>
+                <th class="py-2.5 px-2 font-semibold text-right w-24">設計值 (Design)</th>
                 <th class="py-2.5 px-2 font-semibold text-right w-20">+Tol</th>
                 <th class="py-2.5 px-2 font-semibold text-right w-20">-Tol</th>
-                <th class="py-2.5 px-2 font-semibold w-24">機率分佈</th>
+                <th class="py-2.5 px-2 font-semibold w-28">機率分佈 (Dist.)</th>
                 <th class="py-2.5 px-2 font-semibold text-left w-36">Cpk</th>
                 <th class="py-2.5 px-2 font-semibold text-right w-20">σ (mm)</th>
-                <th class="py-2.5 px-2 font-semibold text-right w-20">貢獻度 %</th>
-                <th class="py-2.5 px-2 font-semibold text-center w-10 no-print">刪</th>
+                <th class="py-2.5 px-2 font-semibold text-right w-24">貢獻度 (Contrib.%)</th>
+                <th class="py-2.5 px-2 font-semibold text-center w-12 no-print">刪 (Del)</th>
               </tr>
             </thead>
             <tbody id="chain-tbody" class="divide-y divide-slate-100"></tbody>
             <tfoot class="bg-slate-50/90 border-t border-slate-200 font-semibold text-slate-800">
               <tr>
-                <td colspan="4" class="py-2.5 px-3 text-right">有效公差鍊統計加總：</td>
+                <td colspan="4" class="py-2.5 px-3 text-right">有效公差鍊統計加總 (Active Total)：</td>
                 <td id="foot-nom-sum" class="py-2.5 px-2 text-right font-mono-num">0.000</td>
                 <td colspan="2" id="foot-mean-sum" class="py-2.5 px-2 text-right font-mono-num text-slate-600">均值 0.000</td>
                 <td colspan="2" id="foot-wc-tol" class="py-2.5 px-2 text-right font-mono-num">WC ±0.000</td>
@@ -373,7 +372,7 @@
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 print-break-avoid">
         <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
           <div class="flex items-center justify-between mb-2">
-            <h3 class="text-sm font-bold text-slate-900">間隙分佈圖 (蒙地卡羅直方圖 vs RSS 常態曲線)</h3>
+            <h3 class="text-sm font-bold text-slate-900">間隙分佈圖 (Gap Distribution: Monte Carlo vs RSS)</h3>
             <span id="chart-spec-legend" class="text-[11px] font-mono-num text-slate-500">LSL / USL</span>
           </div>
           <div class="relative h-72 w-full">
@@ -382,7 +381,7 @@
         </div>
         <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
           <div class="flex items-center justify-between mb-2">
-            <h3 class="text-sm font-bold text-slate-900">各零件公差貢獻度排行 (%)</h3>
+            <h3 class="text-sm font-bold text-slate-900">各零件公差貢獻度排行 (Tolerance Contribution %)</h3>
             <span id="contrib-mode-label" class="text-[11px] text-slate-500">依變異數 RSS %</span>
           </div>
           <div class="relative h-72 w-full">
@@ -414,9 +413,9 @@
           <table class="w-full text-left border-collapse text-[11px] sm:text-xs">
             <thead>
               <tr class="border-b border-slate-200 text-slate-500 whitespace-nowrap">
-                <th class="py-1.5 pr-3 font-semibold w-16">版本</th>
-                <th class="py-1.5 pr-3 font-semibold w-28">修改日期</th>
-                <th class="py-1.5 font-semibold">修改內容說明</th>
+                <th class="py-1.5 pr-3 font-semibold w-20">版本 (Ver.)</th>
+                <th class="py-1.5 pr-3 font-semibold w-32">修改日期 (Date)</th>
+                <th class="py-1.5 font-semibold">修改內容說明 (Changelog)</th>
               </tr>
             </thead>
             <tbody id="version-history-tbody" class="divide-y divide-slate-200/70 text-slate-700"></tbody>
@@ -430,7 +429,7 @@
   <div id="modal-mode-help" class="fixed inset-0 z-50 hidden modal-backdrop items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-lg w-full p-5 shadow-2xl space-y-3">
       <div class="flex items-center justify-between">
-        <h3 class="text-base font-bold text-slate-900">分析模式與參數說明</h3>
+        <h3 class="text-base font-bold text-slate-900">分析模式與參數說明 (Analysis Modes &amp; Parameters)</h3>
         <button type="button" data-close-modal="modal-mode-help" class="text-slate-400 hover:text-slate-800 text-lg font-bold px-2">✕</button>
       </div>
       <div class="text-xs sm:text-sm text-slate-600 space-y-2.5 leading-relaxed">
@@ -439,7 +438,7 @@
         <p><strong class="text-slate-900">蒙地卡羅法（Monte Carlo）</strong>：直接依各零件設定的機率分佈（常態、均勻、三角）進行 N 次隨機組裝模擬，特別適合含均勻分佈或混合分佈的精確良率評估。</p>
       </div>
       <div class="text-right pt-1">
-        <button type="button" data-close-modal="modal-mode-help" class="px-4 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-medium">了解</button>
+        <button type="button" data-close-modal="modal-mode-help" class="px-4 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-medium">了解 (Close)</button>
       </div>
     </div>
   </div>
@@ -448,7 +447,7 @@
   <div id="modal-elastomer-help" class="fixed inset-0 z-50 hidden modal-backdrop items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-lg w-full p-5 shadow-2xl space-y-3">
       <div class="flex items-center justify-between">
-        <h3 class="text-base font-bold text-slate-900">彈性體分析情境說明</h3>
+        <h3 class="text-base font-bold text-slate-900">彈性體分析情境說明 (Elastomer Scenarios)</h3>
         <button type="button" data-close-modal="modal-elastomer-help" class="text-slate-400 hover:text-slate-800 text-lg font-bold px-2">✕</button>
       </div>
       <div class="text-xs sm:text-sm text-slate-600 space-y-2.5 leading-relaxed">
@@ -457,7 +456,7 @@
         <p><strong class="text-indigo-900">情境二 B：浮動支撐</strong> — 無剛性止檔、由彈性體自然撐住間隙的情境，所有彈性體均納入公差鍊參與堆疊計算。</p>
       </div>
       <div class="text-right pt-1">
-        <button type="button" data-close-modal="modal-elastomer-help" class="px-4 py-1.5 rounded-lg bg-indigo-600 text-white text-xs font-medium">了解</button>
+        <button type="button" data-close-modal="modal-elastomer-help" class="px-4 py-1.5 rounded-lg bg-indigo-600 text-white text-xs font-medium">了解 (Close)</button>
       </div>
     </div>
   </div>
@@ -765,8 +764,8 @@
             </td>
             <td class="py-1.5 px-1.5">
               <select data-idx="${idx}" data-field="bodyType" class="row-input w-full rounded border border-slate-200 px-1.5 py-1 text-xs bg-white">
-                <option value="剛性體" ${row.bodyType === '剛性體' ? 'selected' : ''}>剛性體</option>
-                <option value="彈性體" ${row.bodyType === '彈性體' ? 'selected' : ''}>彈性體</option>
+                <option value="剛性體" ${row.bodyType === '剛性體' ? 'selected' : ''}>剛性體 Rigid</option>
+                <option value="彈性體" ${row.bodyType === '彈性體' ? 'selected' : ''}>彈性體 Elastomer</option>
               </select>
             </td>
             <td class="py-1.5 px-1.5 text-center">
@@ -786,9 +785,9 @@
             </td>
             <td class="py-1.5 px-1.5">
               <select data-idx="${idx}" data-field="distType" class="row-input w-full rounded border border-slate-200 px-1 py-1 text-xs bg-white">
-                <option value="normal" ${row.distType === 'normal' ? 'selected' : ''}>常態</option>
-                <option value="uniform" ${row.distType === 'uniform' ? 'selected' : ''}>均勻</option>
-                <option value="triangular" ${row.distType === 'triangular' ? 'selected' : ''}>三角</option>
+                <option value="normal" ${row.distType === 'normal' ? 'selected' : ''}>常態 Normal</option>
+                <option value="uniform" ${row.distType === 'uniform' ? 'selected' : ''}>均勻 Uniform</option>
+                <option value="triangular" ${row.distType === 'triangular' ? 'selected' : ''}>三角 Triang.</option>
               </select>
             </td>
             <td class="py-1.5 px-1.5">
@@ -803,7 +802,7 @@
                       <option value="1" ${selVal === '1' ? 'selected' : ''}>1</option>
                       <option value="1.33" ${selVal === '1.33' ? 'selected' : ''}>1.33</option>
                       <option value="1.66" ${selVal === '1.66' ? 'selected' : ''}>1.66</option>
-                      <option value="custom" ${selVal === 'custom' ? 'selected' : ''}>自行輸入</option>
+                      <option value="custom" ${selVal === 'custom' ? 'selected' : ''}>自行輸入 Custom</option>
                     </select>
                     ${selVal === 'custom' ? `<input type="text" inputmode="decimal" data-idx="${idx}" data-field="cpk" value="${row.cpk}" ${!isNormal ? 'disabled' : ''} class="row-input w-16 rounded border border-slate-300 px-1.5 py-1 text-xs text-right font-mono-num bg-white ${!isNormal ? 'opacity-40' : ''}" />` : ''}
                   `;
@@ -820,7 +819,7 @@
         });
 
         document.getElementById('foot-nom-sum').textContent = fmt(res.totalNom, 3);
-        document.getElementById('foot-mean-sum').textContent = '均值 ' + fmt(res.totalMean, 3);
+        document.getElementById('foot-mean-sum').textContent = '均值 Mean ' + fmt(res.totalMean, 3);
         document.getElementById('foot-wc-tol').textContent = 'WC ±' + fmt(res.wc.tol, 3);
         document.getElementById('foot-rss-sigma').textContent = fmt(res.rss.sigma, 4);
       }
@@ -870,7 +869,7 @@
         document.getElementById('kpi-wc-yield').textContent = `${fmt(res.wc.yieldPct, 2)}% / Cpk ${fmt(res.wc.cpk, 2)}`;
         document.getElementById('kpi-wc-range').textContent = `${fmt(res.wc.min, 3)} ~ ${fmt(res.wc.max, 3)}`;
         document.getElementById('kpi-wc-tol').textContent = fmt(res.wc.tol, 3);
-        document.getElementById('badge-wc').textContent = state.activeMode === 'wc' ? '主檢視' : '點擊切換';
+        document.getElementById('badge-wc').textContent = state.activeMode === 'wc' ? '主檢視 Active' : '點擊切換 Switch';
 
         // RSS card
         const cardRss = document.getElementById('card-rss');
@@ -880,7 +879,7 @@
         document.getElementById('kpi-rss-yield').textContent = `${fmt(res.rss.yieldPct, 3)}% / Cpk ${fmt(res.rss.cpk, 2)}`;
         document.getElementById('kpi-rss-range').textContent = `${fmt(res.rss.min, 3)} ~ ${fmt(res.rss.max, 3)}`;
         document.getElementById('kpi-rss-sigma').textContent = fmt(res.rss.sigma, 4);
-        document.getElementById('badge-rss').textContent = state.activeMode === 'rss' ? '主檢視' : '點擊切換';
+        document.getElementById('badge-rss').textContent = state.activeMode === 'rss' ? '主檢視 Active' : '點擊切換 Switch';
 
         // MC card
         const cardMc = document.getElementById('card-mc');
@@ -890,7 +889,7 @@
         document.getElementById('kpi-mc-yield').textContent = `${fmt(res.mc.yieldPct, 3)}% / Cpk ${fmt(res.mc.cpk, 2)}`;
         document.getElementById('kpi-mc-range').textContent = `${fmt(res.mc.min, 3)} ~ ${fmt(res.mc.max, 3)}`;
         document.getElementById('kpi-mc-mean').textContent = fmt(res.mc.mean, 4);
-        document.getElementById('badge-mc').textContent = state.activeMode === 'mc' ? '主檢視' : '點擊切換';
+        document.getElementById('badge-mc').textContent = state.activeMode === 'mc' ? '主檢視 Active' : '點擊切換 Switch';
       }
 
       function renderCharts(res) {
@@ -999,6 +998,11 @@
 
       // Version History (由新至舊維護，每次改版新增一筆紀錄)
       const VERSION_HISTORY = [
+        {
+          version: 'V1.2',
+          date: '2026-12-24',
+          notes: '取消匯出 CSV 功能；全頁所有含中文之標題、表頭、選項與功能按鈕皆補上中英文對照。'
+        },
         {
           version: 'V1.1',
           date: '2026-12-23',
@@ -1243,23 +1247,6 @@
         };
         reader.readAsText(file);
         e.target.value = '';
-      });
-
-      document.getElementById('btn-export-csv').addEventListener('click', () => {
-        const res = state.lastResult;
-        if (!res) return;
-        const rows = [
-          ['Code', 'Name', 'BodyType', 'Sign', 'Design', '+Tol', '-Tol', 'Dist', 'Cpk', 'Sigma', 'RSS_Contrib_%'],
-          ...res.links.map((l, i) => [l.code, `"${l.name.replace(/"/g, '""')}"`, l.bodyType, l.sign, l.nominal, l.upper, l.lower, l.distType, l.cpk, l.sigma.toFixed(5), res.rssContribs[i].toFixed(2)])
-        ];
-        const csv = '\uFEFF' + rows.map(r => r.join(',')).join('\n');
-        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-        const a = document.createElement('a');
-        a.href = URL.createObjectURL(blob);
-        a.download = 'tolerance_stackup_export.csv';
-        a.click();
-        URL.revokeObjectURL(a.href);
-        showToast('已匯出 CSV 報表');
       });
 
       document.getElementById('btn-print').addEventListener('click', () => window.print());
