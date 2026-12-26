@@ -117,7 +117,10 @@
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
             <div>
-              <label for="input-k-preset" class="block text-xs font-medium text-slate-600 mb-1">統計偏移 / Bender 係數 (Shift Factor k)</label>
+              <div class="flex items-center justify-between gap-1 mb-1">
+                <label for="input-k-preset" class="block text-xs font-medium text-slate-600">統計偏移 / Bender 係數 (Shift Factor k)</label>
+                <span id="k-lock-badge" class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 whitespace-nowrap">RSS 適用</span>
+              </div>
               <div class="flex gap-2">
                 <select id="input-k-preset" class="w-1/2 rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-slate-900">
                   <option value="1.0">1.0 (標準 Standard)</option>
@@ -435,7 +438,7 @@
       <div class="text-xs sm:text-sm text-slate-600 space-y-2.5 leading-relaxed">
         <p><strong class="text-slate-900">WORST CASE（極值法）</strong>：假設每個零件同時落在最壞極限，最保守，適合安全關鍵或小批量高單價機構。</p>
         <p><strong class="text-slate-900">RSS（均方根法）</strong>：假設各零件尺寸獨立變異，以變異數平方和開根號計算 ±3σ。可調整 <strong>Bender 偏移係數 k=1.5</strong> 來涵蓋長期製程中心飄移。</p>
-        <p><strong class="text-slate-900">蒙地卡羅法（Monte Carlo）</strong>：直接依各零件設定的機率分佈（常態、均勻、三角）進行 N 次隨機組裝模擬，特別適合含均勻分佈或混合分佈的精確良率評估。</p>
+        <p><strong class="text-slate-900">蒙地卡羅法（Monte Carlo）</strong>：直接依各零件設定的機率分佈（常態、均勻、三角）進行 N 次隨機組裝模擬，特別適合含均勻分佈或混合分佈的精確良率評估。此模式與 WORST CASE 皆強制鎖定 k = 1.0（k 值僅適用於 RSS），避免重複疊加保守係數。</p>
       </div>
       <div class="text-right pt-1">
         <button type="button" data-close-modal="modal-mode-help" class="px-4 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-medium">了解 (Close)</button>
@@ -664,7 +667,7 @@
                 dev = randn() * l.sigma;
               }
             }
-            g += l.sign * (l.mean + dev * kEff);
+            g += l.sign * (l.mean + dev);
           }
           gaps[i] = g;
           sumG += g;
@@ -740,6 +743,35 @@
           btn.className = 'mode-btn px-3 py-2 rounded-xl border text-xs sm:text-sm font-semibold transition ' +
             (active ? 'bg-slate-900 text-white border-slate-900 shadow-sm' : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50');
         });
+
+        const isRss = state.activeMode === 'rss';
+        const kPreset = document.getElementById('input-k-preset');
+        const kVal = document.getElementById('input-k-value');
+        const kBadge = document.getElementById('k-lock-badge');
+        if (kPreset && kVal) {
+          kPreset.disabled = !isRss;
+          kVal.disabled = !isRss;
+          kPreset.classList.toggle('opacity-50', !isRss);
+          kPreset.classList.toggle('cursor-not-allowed', !isRss);
+          kVal.classList.toggle('opacity-50', !isRss);
+          kVal.classList.toggle('cursor-not-allowed', !isRss);
+          if (!isRss) {
+            kPreset.value = '1.0';
+            kVal.value = '1.0';
+          } else {
+            kVal.value = state.kFactor;
+            kPreset.value = (state.kFactor === 1.0) ? '1.0' : (state.kFactor === 1.5 ? '1.5' : 'custom');
+          }
+        }
+        if (kBadge) {
+          if (isRss) {
+            kBadge.textContent = 'RSS 啟用 (Active)';
+            kBadge.className = 'text-[10px] font-semibold px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200 whitespace-nowrap';
+          } else {
+            kBadge.textContent = '非 RSS 鎖定 k=1.0 (Locked)';
+            kBadge.className = 'text-[10px] font-semibold px-1.5 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200 whitespace-nowrap';
+          }
+        }
       }
 
       function renderTable(res) {
@@ -998,6 +1030,11 @@
 
       // Version History (由新至舊維護，每次改版新增一筆紀錄)
       const VERSION_HISTORY = [
+        {
+          version: 'V1.3',
+          date: '2026-12-24',
+          notes: '修正統計偏移係數 (k) 適用範圍：僅於 RSS 均方根模式啟用與調整 k 值；WORST CASE 與蒙地卡羅法（Monte Carlo）之底層運算與介面控制項皆強制鎖定為 k = 1.0，避免重複疊加保守係數。'
+        },
         {
           version: 'V1.2',
           date: '2026-12-24',
